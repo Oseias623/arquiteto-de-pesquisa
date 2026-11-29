@@ -30,6 +30,8 @@ já aplica tudo isto: o JSON leva só o conteúdo.
 ## Contrato incremental e instâncias com 13 abas
 Leia `breakthrough.md`. Dez abas são o gerador legado, não licença para apagar extensões existentes. Em planilha com G/H/I use `--base existente.xlsx` e saída nova; nunca regerar por cima. `breakthrough` acrescenta claims em Produto, evidências em Voz e decisões em F abaixo do conteúdo. Autoria, fórmulas, IDs e abas existentes não são deslocados.
 
+Também separe `research_observations`, `hypotheses` e `author_decisions` conforme `research-observations.md`: observações em B-E, hipóteses e escolhas explicitamente registradas em blocos separados em F. Contadores legados são contagens de linhas, não validação automática de evidência: deduplicar IDs antes de montar. Não misturar amostra do nicho e referências de outros nichos. Sem visual, usar desconhecido e informar denominador elegível; não inferir UGC pelo áudio.
+
 ## As 10 abas legadas, nesta ordem
 
 ### 1. `Produto [nome do produto]`  (ex.: `Produto Lumi Radiance`)
@@ -133,7 +135,7 @@ Antigo `Amostra 3 marcas` (3 marcas por volume de anúncios). O script aceita a 
 - Larguras: A 12,6 · C 27,6 · F 15,1 · G 30,1. Freeze A5.
 
 ### 7. `F - Big ideas + lacuna`
-- A1: `F. Big ideas (mín. 60 cada) + o que ninguém neste nicho está fazendo e você faria (mín. 300).`
+- A1: `F. Big ideas (mín. 60 cada) + hipóteses sobre o que não foi encontrado na amostra (mín. 300).`
 - A2: legenda padrão.
 - Linha 4: **A** `Item` · **B** `Pista da pesquisa (não é a resposta)` · **C** `Evidência` · **D** `Cuidado de compliance` · **E** `Sua versão` (**AMARELA, vazia**) · **F** `Caracteres da sua versão (big idea mín. 60; lacuna mín. 300)` (`=LEN(E5)`)
 - Itens (A), nesta ordem: `Lacuna 1` … `Lacuna 5` · `Diferenciação` · `Big idea (pista)`. Lacuna = "não encontrado na amostra" + o que o produto tem para ocupar.

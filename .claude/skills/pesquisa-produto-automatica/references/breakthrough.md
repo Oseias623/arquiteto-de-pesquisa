@@ -25,7 +25,8 @@ Campos: `claim_id`, `declaracao` literal, `fonte`, `caracteristica`, `processo_a
 ## Concorrência
 Preservar Library ID literal, adicionar `creative_family_id`, `familia_evidencia`, rodada e cobertura. Só agrupar mesma execução quando demonstrada; desconhecido = `n/v`. Contar anúncios, marcas e famílias separadamente. Dois IDs do mesmo vídeo não são duas provas. Ausência num termo é ausência naquele recorte, não exclusividade. Consciência = conhecimento demonstrado na situação; sofisticação = hipótese sobre exposição às promessas e reação do público. Longevidade e variedade de anúncios não bastam para a segunda. Campo ausente não herda o valor do outro.
 
-## Decisões (coleção `decisoes`)
+## Diagnósticos legados (coleção `decisoes`, não autoria)
+Para novas pesquisas, leia `research-observations.md` e separe `research_observations`, `hypotheses` e `author_decisions`. `decisoes` legado não constitui escolha do autor; nunca promover automaticamente seu conceito ou aprovação. Campos autorais novos ficam vazios até decisão explícita.
 Campos: `decision_id`, `pergunta`, `resposta_provisoria`, `a_favor`, `contra`, `ausentes`, `escopo`, `hipotese_rival`, `desejo`, `identidade`, `crenca`, `consciencia`, `sofisticacao`, `claim_ids`, `efeito_escrita`, `proximo_dado`, `concept_id`, `aprovacao_autor`.
 `a_favor`/`contra` referenciam IDs de evidências ou claims presentes; `claim_ids` só claims. IDs numéricos, duplicados, espaços nas pontas ou referências órfãs falham: não normalizar tokens silenciosamente. IDs de fontes externas, autores e fórmulas citadas não são reescritos.
 
@@ -33,7 +34,7 @@ Campos: `decision_id`, `pergunta`, `resposta_provisoria`, `a_favor`, `contra`, `
 
 ## Destino no mesmo workbook
 `breakthrough = {"schema_version":"2.0", "evidencias":[], "claims":[], "decisoes":[]}`. Demais campos são preservados. O validador é estrutural/conservador, não avalia mérito científico nem substitui revisão humana.
-- Produto recebe claims; Voz recebe evidências; F recebe decisões, em blocos após a última linha existente. Não deslocar nem preencher células autorais.
+- Produto recebe claims; Voz recebe evidências; B-E recebe research_observations; F recebe diagnósticos legados, hypotheses e author_decisions em blocos separados após a última linha existente. Não deslocar nem preencher células autorais.
 - Sem `--base`, o gerador segue dez abas legadas, com os blocos opcionais.
 - Com `--base`, carrega a planilha existente, preserva todas as abas (inclusive G/H/I), escreve só blocos novos e exige saída inexistente. `abas.produto.nome` deve identificar o nome exato quando diferente de `Produto [produto]`.
 - Repetir incremento sobre bloco já existente falha para evitar duplicação. Não é migrador de versões nem reconciliação automática. G/H/I só passam intactas; sua geração original não foi localizada no upstream.

@@ -12,7 +12,7 @@ Antes de começar, leia:
 - `references/regras.md` — regras de conteúdo que todo subagente deve seguir (cole-as no prompt de cada um).
 - `references/planilha.md` — dez abas legadas e preservação de extensões G/H/I.
 - `references/breakthrough.md` — contrato aditivo 2.0, decisões, claims e gates.
-- `references/ux-brief-externo.md` — camada humana, famílias de ângulos e brief externo autossuficiente; sem geração automática nas células.
+- `references/ux-brief-externo.md` — camada humana, padrões observados separados de hipóteses e brief externo autossuficiente; sem geração automática nas células.
 - `references/brief.md` — modelo do brief (etapa 2), só quando o usuário pedir.
 - `references/advertorial.md` — advertorial (etapa 2b), um por brief, só quando o usuário pedir.
 
@@ -97,6 +97,7 @@ Inclua ganho positivo, identificação, satisfação e alternativas extraídos d
 - `transcritor`: 2 panes, cada um com metade da lista, **um vídeo por vez** (o whisper ocupa a CPU; ~1 min por vídeo neste Mac). Transcrição separada em gancho visual / falado / texto na tela / body / CTA, com cobertura declarada.
 
 ## Passo 5 — Síntese
+Leia `references/research-observations.md`: `research_observations` (ângulos/big ideas/hooks/formatos realmente observados, IDs únicos, n/N, referências verificadas e limites), `hypotheses` (sugestões explícitas, nunca frequência) e `author_decisions` (vazio até decisão explícita). Entregue VOC equilibrada, público e consciência proposta antes de qualquer produção. O autor examina também ads de outros nichos e escolhe conceito/formato/produção; cross-niche não entra no denominador do nicho. Não escolher espelho, narrador ou formato e depois justificar. Pesquisa pode ser preenchida sem definir produção; hipótese de teste executável só após escolha autoral.
 `sintetizador` recebe tudo (produto, referências, transcrições, voz do cliente) e devolve as abas *B-E Padrões* e *F - Big ideas + lacuna*. Antes da ideação, reúne evidências, claims e decisões no objeto `breakthrough` (schema_version 2.0), conforme `references/breakthrough.md`. Contraprova pode derrubar rota; consciência e sofisticação independentes. Não preencher autoria.
 
 ## Passo 6 — Montar a planilha
@@ -117,6 +118,7 @@ Releia a planilha e confira:
 - [ ] aba *Amostra concorrentes* (não mais *Amostra 3 marcas*) com o quadro *Concorrentes diretos* (U4) preenchido: até 5 marcas, cada uma com produto, preço visto (ou `n/v`), mecanismo, **por que é concorrente direto**, link `view_all_page_id` e contagem de anúncios ativos > 0; nomes do quadro iguais aos da coluna Marca
 - [ ] nenhuma fórmula com erro (#ERROR!, #NAME?, #VALUE!) e IDs sem notação científica (nada de `2,54937E+15`)
 - [ ] toda frase de cliente tem link e marcação `Marca [marca]`/`Genérico`
+- [ ] padrões têm IDs deduplicados, n/N da mesma unidade e fontes; sem visual verificado, formato visual desconhecido; vinte ideias não são vinte observações; decisões autorais não foram inferidas
 - [ ] nenhuma palavra proibida (ver regras)
 - [ ] declaração oficial, mecanismo, medida e suporte separados; gates conservadores e IDs de decisões resolvidos; revisar contraprovas
 - [ ] bloqueios registrados em *IA e o que travou*; fontes com URL em *Fontes*

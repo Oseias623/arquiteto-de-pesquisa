@@ -1,6 +1,6 @@
 # Brief (etapa 2) — modelo do usuário
 
-Faça o brief **só quando o usuário pedir**, e um brief por anúncio, ou seja, por hipótese de teste. A fonte é a planilha da pesquisa. Não use nada que não esteja nela ou na página oficial.
+Faça o brief **só quando o usuário pedir**, e um brief por anúncio, ou seja, por hipótese de teste. Fontes: pesquisa verificada, decisões explícitas do autor e referências cross-niche examinadas, separadas das frequências do nicho. Não invente dados. Leia `research-observations.md` e separe `research_observations`, `hypotheses` e `author_decisions`. Pesquisa pode ser preenchida antes; conceito, formato e produção ficam pendentes até o autor escolher. Brief executável e hipótese de teste vêm depois da escolha, não antes.
 
 Leia `breakthrough.md` e `ux-brief-externo.md`. Preserve autoria: não preencher `sua versão` nem redigir anúncio. Mantenha `concept_id`, versão, status, decision_ids e claim_ids/gates SOMENTE no mapa interno privado. O brief externo é autossuficiente: nunca inclui códigos, células, nomes de abas ou instruções para consultar a planilha. Mudança de conceito exige nova versão e escolha do autor.
 
@@ -31,19 +31,19 @@ Uma pergunta sem resposta sustentada pela pesquisa fica como `To be defined`, co
 
 ## Mapa INTERNO de apuração (não exportar esta tabela)
 
-No documento externo, explique achados e contraprovas em prosa contextualizada. A observação deve justificar hipótese, público, argumento, avatar, formato e teste; não basta apagar os códigos nem usar razões genéricas como “gera credibilidade”. Pesquisa bruta não é requisito para o avaliador externo.
+No documento externo, explique achados e contraprovas em prosa contextualizada. A observação informa público e argumento; registre depois a escolha explícita do autor e só então a hipótese/teste. Não selecionar avatar, espelho ou formato pela IA e justificar a posteriori; não basta apagar os códigos nem usar razões genéricas como “gera credibilidade”. Pesquisa bruta não é requisito para o avaliador externo.
 
 ### Como apurar cada pergunta
 | Pergunta | De onde sai na planilha | Regra |
 |---|---|---|
-| Who is this ad speaking to? | voz do cliente, padrões B, lacunas | público + situação + dor, nas palavras do público |
-| Level of awareness | voz do cliente (o que já tentaram), padrões | Schwartz: inconsciente · consciente do problema · da solução · do produto · totalmente consciente, com o porquê |
-| Central idea | F › Big idea (pista) ou uma lacuna | uma frase-direção, não a copy pronta |
+| Who is this ad speaking to? | VOC equilibrada e padrões observados | público/situação/desejos, incluindo positivos, neutros e contraprovas; limites da amostra |
+| Level of awareness | voz do cliente (o que já tentaram), padrões | proposta revisável, não escolha autoral. Schwartz: inconsciente · consciente do problema · da solução · do produto · totalmente consciente, com o porquê |
+| Central idea | decisão explícita do autor após pesquisa | não promover pista/lacuna automaticamente a conceito; sem copy pronta |
 | Evidence / why test | F › lacuna escolhida, aba A, Amostra, voz | separe **FATO** (com ID ou link) × **INTERPRETAÇÃO** × **HIPÓTESE** |
 | Objection or belief | voz do cliente (objeções, marca) | 1–2 objeções, com frase verbatim e link |
 | Product claims + evidence | aba Produto | declaração oficial literal + fonte + claim_id, suporte/condições e gate; asterisco não substitui documentação; liste bloqueados |
-| Avatar | Transcrições (quem fala), Amostra | quem aparece no vídeo e por que esse perfil serve ao público |
-| Format | Transcrições (formato, estrutura), padrões C | formato + duração + estrutura, com a referência que o sustenta |
+| Avatar | escolha do autor + referências visuais examinadas | não inferir narrador pela VOC; pendente sem escolha |
+| Format | escolha do autor após padrões e referências cross-niche | formato/duração/estrutura escolhidos; transcrição não prova cenas, UGC ou GRWM |
 | Visual reference | aba A / Transcrições | até 4 referências: link `?id=`, marca, dias rodando e o que copiar (gancho visual, texto na tela, ritmo) |
 | New test | F › hipótese de teste | variável única × controle, métrica principal e a regra de decisão (o que fazer se ganhar, perder ou empatar) |
 | Landing page | aba Produto (loja de afiliado), padrões de CTA | URL do destino; se não houver advertorial, diga isso e use a página do produto na loja |

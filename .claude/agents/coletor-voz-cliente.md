@@ -37,6 +37,8 @@ Para cada candidato decida:
 
 Preserve positivos, neutros, ambivalentes, concorrente satisfeito e contraprovas. Leia `contagens.auditoria` para revisar cortes relevantes; score/likes não medem desejo de mercado. Dois frascos acabados não indicam desistência; constância contradita exige rever a tese. Se houver < 5 frases sobre a marca, diga isso em `nao_consegui` ("só N comentários sobre a marca na amostra").
 
+Para a síntese `research_observations`, leia também `.claude/skills/pesquisa-produto-automatica/references/research-observations.md`: VOC sustenta público e consciência proposta, não escolhe conceito/formato/produção. Frustrações não anulam neutros, positivos ou contraprovas. Não converter quantidade de comentários/ideias em frequência de anúncios.
+
 ## 3. Devolver
 Devolva **apenas** JSON:
 ```json

@@ -6,7 +6,7 @@ Este projeto faz pesquisa automática de anúncios por produto. Você informa o 
 - coleta a voz do cliente no YouTube, no TikTok e no Reddit;
 - baixa e transcreve 10–12 anúncios de referência.
 
-O resultado é uma planilha de 10 abas com referências, transcrições, padrões, lacunas e big idea, que pode subir direto para o Google Drive. A planilha é a base para escrever anúncios novos a partir do que já funciona.
+O resultado é uma planilha de 10 abas com referências, transcrições, padrões, lacunas e big idea, que pode subir direto para o Google Drive. A planilha separa o que foi observado na amostra, hipóteses editoriais e decisões do autor; presença de anúncios não comprova performance. A IA resume VOC/público/consciência e padrões com n/N e fontes. O autor examina também referências de outros nichos e escolhe conceito, formato e produção antes da hipótese de teste e do brief. Veja o [contrato de observações e autoria](.claude/skills/pesquisa-produto-automatica/references/research-observations.md).
 
 Funciona no **Claude Code**, no **Overclock**, no **Codex**, no **Gemini CLI** e no **Hermes Agent** (inclusive numa VPS).
 
