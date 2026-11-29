@@ -10,6 +10,7 @@ Uso:
       --produto 'Dr. C. Tuna Lumi Radiance Brightening Serum' --idioma en --n 60 --saida candidatos.json
 """
 import argparse
+import hashlib
 import json
 import math
 import os
@@ -168,7 +169,7 @@ def avaliar(r, dor, marca_tk, prod_tk, idioma, min_c, max_c):
     if MENCAO_INICIAL.match(texto):
         texto = MENCAO_INICIAL.sub("", texto, count=1)
         edicao = "removida @menção inicial (resposta)"
-    texto = texto.strip()
+    # Preservar espaços e quebras do literal; só menção inicial é edição autorizada.
     if r.get("do_autor_do_conteudo"):
         return "autor_do_conteudo", None
     if not re.search(r"[A-Za-zÀ-ÿ]{3,}", texto):
@@ -206,8 +207,10 @@ def avaliar(r, dor, marca_tk, prod_tk, idioma, min_c, max_c):
     neg = sum(w for rx, w in NEGATIVO if rx.search(texto))
     pp = bool(PRIMEIRA_PESSOA.search(texto))
 
-    # relevância mínima: fala da dor/marca, ou é relato pessoal com carga emocional
-    if not hits_dor and not hits_marca and not (pp and emo >= 6):
+    # Relevância pelo texto ou contexto conhecido, nunca pela emoção isolada.
+    contexto = {raiz(t) for t in tokens(r.get("titulo") or "")}
+    relevante_contexto = pp and bool(contexto & (dor | marca_tk | prod_tk))
+    if not hits_dor and not hits_marca and not relevante_contexto:
         return "irrelevante", None
 
     likes = r.get("likes") or 0
@@ -219,7 +222,20 @@ def avaliar(r, dor, marca_tk, prod_tk, idioma, min_c, max_c):
              + min(1.3 * math.log2(1 + max(likes, 0)), 10) + (1.0 if 40 <= len(texto) <= 280 else 0) - (2.0 if len(texto) > 400 else 0) - neg)
     return None, {"texto": texto, "edicao": edicao, "score": round(score, 2), "hits_dor": hits_dor,
                   "hits_marca": hits_marca, "hits_emocionais": hits_emo, "primeira_pessoa": pp,
-                  "penalidade": neg, "likes": likes, "idioma_detectado": lang}
+                  "penalidade": neg, "likes": likes, "idioma_detectado": lang,
+                  "relevante_contexto": relevante_contexto}
+
+
+# Pistas lexicais para diversidade de seleção, NÃO diagnóstico ou sentimento.
+INTENCOES = {
+    "satisfacao": r"\benjoy\b|\bhappy\b|\bsatisfied\b|\bworth it\b|\bsatisfeit|\bgosto\b",
+    "ganho": r"\bi want\b|\bi wish\b|\bquero\b|\bgostaria\b",
+    "rotina": r"\bevery (?:day|morning)\b|\bfinished\b|\bconsisten|\bdaily\b|\brotina\b|\bfrascos\b",
+    "duvida": r"\?|\bbelieve\b|\btrust\b|\bacredito\b|\bconfi",
+    "identificacao": r"\bmyself\b|\blike me\b|\bme reconhe|\bquem sou\b",
+    "alternativa": r"\bswitch|\bother\b|\binstead\b|\balternative\b|\btrocar\b|\balternativa\b",
+    "ambivalencia": r"\bbut\b|\balthough\b|\bhowever\b|\bmas\b|\bporém\b",
+}
 
 
 def filtrar(registros, termos, marca, produto, idioma="en", n=60, min_c=25, max_c=600, max_por_url=6,
@@ -228,16 +244,19 @@ def filtrar(registros, termos, marca, produto, idioma="en", n=60, min_c=25, max_
     marca_tk, prod_tk = termos_marca(marca, produto)
     dor -= marca_tk | prod_tk  # marca pontua à parte
     cont = {"brutos_por_fonte": dict(Counter(r.get("fonte", "?") for r in registros)),
-            "brutos": len(registros), "descartes": Counter()}
+            "brutos": len(registros), "descartes": Counter(), "auditoria": []}
 
     # dedup (id e texto normalizado)
     ids, textos, unicos = set(), set(), []
     for r in registros:
         k = chave_dedup(r.get("texto") or "")
-        if r.get("id") in ids or not k or k in textos:
+        identidade = (r.get("fonte"), r.get("id")) if r.get("id") else None
+        if (identidade is not None and identidade in ids) or not k or k in textos:
             cont["descartes"]["duplicado"] += 1
+            cont["auditoria"].append({"id": r.get("id"), "fonte": r.get("fonte"), "motivo": "duplicado"})
             continue
-        ids.add(r.get("id"))
+        if identidade is not None:
+            ids.add(identidade)
         textos.add(k)
         unicos.append(r)
     cont["apos_dedup"] = len(unicos)
@@ -247,13 +266,32 @@ def filtrar(registros, termos, marca, produto, idioma="en", n=60, min_c=25, max_
         motivo, d = avaliar(r, dor, marca_tk, prod_tk, idioma, min_c, max_c)
         if motivo:
             cont["descartes"][motivo] += 1
+            # Não republicar conteúdo rejeitado que possa conter PII/spam.
+            cont["auditoria"].append({"id": r.get("id"), "fonte": r.get("fonte"), "motivo": motivo})
             continue
-        if d["score"] < score_min:
-            cont["descartes"]["score_baixo"] += 1
-            continue
+        # Score ordena, não elimina observação relevante. score_min é mantido
+        # como argumento legado; não é gate de desejo/intensidade.
         titulo = r.get("titulo") or ""
         tit_tk = {raiz(t) for t in tokens(titulo)}
+        tags = [tag for tag, rx in INTENCOES.items() if re.search(rx, d["texto"], re.I)]
+        evidence_id = "VOC-" + hashlib.sha256(json.dumps(
+            [r.get("fonte"), r.get("id"), r.get("permalink"), d["texto"]],
+            ensure_ascii=False).encode()).hexdigest()[:20]
         bons.append({
+            "schema_version": "2.0", "evidence_id": evidence_id,
+            "texto_completo_disponivel": d["texto"], "excerto": d["texto"],
+            "contexto": titulo or "n/v", "pais": r.get("pais") or "n/v",
+            "coletado_em": r.get("coletado_em") or "n/v",
+            "idioma": r.get("idioma_api") or d["idioma_detectado"] or "n/v",
+            "canal": r.get("fonte") or "n/v",
+            "objeto": r.get("objeto") or "n/v", "situacao": r.get("situacao") or "n/v",
+            "solucao_atual": r.get("solucao_atual") or "n/v",
+            "acao_declarada": r.get("acao_declarada") or "n/v",
+            "resultado_relatado": r.get("resultado_relatado") or "n/v",
+            "limite_acesso": r.get("limite_acesso") or "n/v",
+            "grupo_duplicacao": r.get("url") or evidence_id,
+            "diagnostico": {"concept_tags": tags, "status": "pistas_lexicais_revisar",
+                            "inferencia": "n/v", "hipotese_rival": "n/v"},
             "id": r.get("id"), "fonte": r.get("fonte"), "tipo": r.get("tipo"), "texto": d["texto"],
             "edicao": d["edicao"], "permalink": r.get("permalink"), "url": r.get("url"),
             "titulo_origem": titulo, "canal_origem": r.get("canal"), "termo": r.get("termo"),
@@ -276,7 +314,14 @@ def filtrar(registros, termos, marca, produto, idioma="en", n=60, min_c=25, max_
     cota_primeiro = []
     for f in fontes:
         cota_primeiro += [b for b in bons if b["fonte"] == f][:cota]
-    for b in marca_primeiro + cota_primeiro + bons:
+    # Uma vaga por intenção observada antes do ranking geral. Não fabricar cotas.
+    intencao_primeiro = []
+    for tag in INTENCOES:
+        candidato = next((b for b in bons if tag in b["diagnostico"]["concept_tags"]
+                          and b not in intencao_primeiro), None)
+        if candidato is not None:
+            intencao_primeiro.append(candidato)
+    for b in intencao_primeiro + marca_primeiro + cota_primeiro + bons:
         if len(escolhidos) >= n:
             break
         if b in escolhidos or por_url[b["url"]] >= max_por_url:
@@ -286,6 +331,10 @@ def filtrar(registros, termos, marca, produto, idioma="en", n=60, min_c=25, max_
     escolhidos.sort(key=lambda x: (-x["score"], -x["likes"]))
     for i, b in enumerate(escolhidos, 1):
         b["rank"] = i
+    for b in bons:
+        cont["auditoria"].append({"evidence_id": b["evidence_id"], "id": b["id"],
+                                  "motivo": "selecionado" if b in escolhidos else "corte_diversidade_limite",
+                                  "texto": b["texto"], "permalink": b["permalink"]})
     cont["candidatos"] = len(escolhidos)
     cont["candidatos_por_fonte"] = dict(Counter(b["fonte"] for b in escolhidos))
     cont["candidatos_marca"] = sum(1 for b in escolhidos if b["sobre_sugerido"] == "Marca")

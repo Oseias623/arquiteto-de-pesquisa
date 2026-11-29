@@ -14,4 +14,6 @@ Devolva **apenas** JSON:
  "onde_comprar":"","listagens_terceiros":[{"site":"","url":"","alerta":""}],
  "o_que_muda_na_pesquisa":[],"pendencias":[],"nao_consegui":[]}
 ```
+Acrescente `claims` seguindo `.claude/skills/pesquisa-produto-automatica/references/breakthrough.md`: característica, processo alegado, mecanismo, medida, resultado, condições, suporte e desconhecidos em campos separados. Oficial sem documentação não vira prova ou autorização; `suporte` ausente mantém gate bloqueado. Ingrediente não demonstra mecanismo. Não remova campos legados.
+
 Tudo verbatim, com URL. Se algo não estiver na página, "n/v". Nunca complete com conhecimento próprio.

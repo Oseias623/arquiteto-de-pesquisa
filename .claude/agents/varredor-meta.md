@@ -18,4 +18,5 @@ Devolva **apenas** JSON:
  "anuncios":[{"id":"","pagina":"","inicio":"AAAA-MM-DD","texto":"","formato":"","variacoes":"n/v","destino":"","termo":""}],
  "nao_consegui":[]}
 ```
+Leia `.claude/skills/pesquisa-produto-automatica/references/breakthrough.md`. Preserve IDs como strings e acrescente rodada/cobertura e `creative_family_id`/`familia_evidencia` somente quando a execução compartilhada for verificável (senão `n/v`). Baldes incluem ganho, situação e alternativas vindos da VOC; mantenha rodada recente sem filtro de longevidade. Zero por termo não é exclusividade.
 Não classifique, não conclua: só colete.
