@@ -525,7 +525,7 @@ def aba_padroes(wb, spec, aba):
 
 def aba_big_ideas(wb, spec, aba):
     ws = wb.create_sheet("F - Big ideas + lacuna")
-    titulo(ws, aba, "F. Big ideas (mín. 60 cada) + o que ninguém neste nicho está fazendo e você faria "
+    titulo(ws, aba, "F. Big ideas (mín. 60 cada) + hipóteses sobre o que não foi encontrado na amostra "
                     "(mín. 300).", LEGENDA)
     cabecalho(ws, 4, 1, ["Item", "Pista da pesquisa (não é a resposta)", "Evidência", "Cuidado de compliance",
                          "Sua versão", "Caracteres da sua versão (big idea mín. 60; lacuna mín. 300)"])
@@ -609,6 +609,20 @@ def aplicar_breakthrough(wb, spec):
     produto = spec.get("abas", {}).get("produto", {}).get("nome") or f"Produto {spec['produto']}"
     destinos = [(nome_aba(produto), "claims"), ("Voz do cliente", "evidencias"),
                 ("F - Big ideas + lacuna", "decisoes")]
+    # Each new collection is a distinct append-only audit block, never authorship.
+    for grupo, nome in (("research_observations", "B-E Padrões do nicho"),
+                        ("hypotheses", "F - Big ideas + lacuna"),
+                        ("author_decisions", "F - Big ideas + lacuna")):
+        if data.get(grupo):
+            if grupo == 'research_observations':
+                observations = data[grupo]
+                data[grupo] = [dict(record_type='sample_metadata', **{
+                    key: value for key, value in observations.items() if key not in ('sample', 'patterns')})]
+                data[grupo] += [dict(row, record_type='ad') for row in observations['sample']]
+                data[grupo] += [dict(row, record_type='pattern') for row in observations['patterns']]
+            elif isinstance(data[grupo], dict):
+                data[grupo] = [data[grupo]]
+            destinos.append((nome, grupo))
     # Validar todos os destinos antes de escrever qualquer célula.
     for nome, grupo in destinos:
         if nome not in wb.sheetnames:

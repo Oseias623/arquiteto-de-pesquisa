@@ -19,4 +19,4 @@ Devolva **apenas** JSON:
  "nao_consegui":[]}
 ```
 Leia `.claude/skills/pesquisa-produto-automatica/references/breakthrough.md`. Preserve IDs como strings e acrescente rodada/cobertura e `creative_family_id`/`familia_evidencia` somente quando a execução compartilhada for verificável (senão `n/v`). Baldes incluem ganho, situação e alternativas vindos da VOC; mantenha rodada recente sem filtro de longevidade. Zero por termo não é exclusividade.
-Não classifique, não conclua: só colete.
+Para `research_observations`, siga também `.claude/skills/pesquisa-produto-automatica/references/research-observations.md`: preservar referência verificada, ID literal, escopo niche/cross_niche e limites; não misturar amostras. Metadado vídeo não prova UGC/GRWM/cenas. Ativo não significa resultado e views não significam conversão. Não classifique, não conclua: só colete.

@@ -35,4 +35,27 @@ def normalizar_breakthrough(data):
         decision['gate'] = 'revisar_contraprova' if decision['contra'] else 'hipotese_pendente'
         for field in ('consciencia', 'sofisticacao', 'hipotese_rival', 'efeito_escrita', 'proximo_dado'):
             decision.setdefault(field, 'n/v')
+    if 'research_observations' in result:
+        from research_observations import normalize_observations
+        result['research_observations'] = normalize_observations(result['research_observations'])
+    from research_observations import literal
+    patterns = {p['pattern_id'] for p in result.get('research_observations', {}).get('patterns', [])}
+    hypothesis_ids = set()
+    for hypothesis in result.get('hypotheses', []):
+        ident = literal(hypothesis['hypothesis_id'])
+        if ident in hypothesis_ids or hypothesis.get('status') not in ('suggested', 'investigate', 'blocked'):
+            raise ValueError('Hypothesis needs unique ID and explicit draft status')
+        hypothesis_ids.add(ident)
+        if any(key in hypothesis for key in ('count', 'denominator', 'frequency')):
+            raise ValueError('Hypotheses are not observed frequencies')
+        refs = hypothesis.get('observation_ids', [])
+        if not isinstance(refs, list) or any(literal(ref) not in patterns for ref in refs):
+            raise ValueError('Unresolved observation reference')
+    decisions = result.get('author_decisions', {})
+    if not isinstance(decisions, dict):
+        raise ValueError('author_decisions must be an object')
+    if decisions:
+        if decisions.get('status') != 'confirmed_by_author':
+            raise ValueError('Unconfirmed suggestions belong in hypotheses, not author_decisions')
+        literal(decisions.get('source'))
     return result

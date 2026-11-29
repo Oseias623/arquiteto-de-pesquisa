@@ -67,18 +67,46 @@ class HumanDeliveryTests(unittest.TestCase):
 
     def test_external_brief_rejects_internal_navigation_and_requires_reasoning(self):
         import human_delivery as h
-        brief = {'Psychology': 'Observation: public notebook readers describe quiet planning. Hypothesis: a quiet routine may be relevant. Choice: focus on planning, not performance.',
+        brief = {'Psychology': 'Observation: public notebook readers describe quiet planning. Choice: focus on planning, not performance. Hypothesis: a quiet routine may be relevant.',
                  'Production': 'Choice: a desk demonstration makes the planning activity visible; this is a proposed format, not a proven result.',
                  'CTA': 'Test: compare the desk demonstration with a product reveal, measuring qualified page visits. Destination: the verified public product page.'}
-        text = h.render_external_brief(brief)
+        decisions = {'status': 'confirmed_by_author', 'source': 'Synthetic author request',
+                     'concept': 'Planning', 'format': 'Desk demonstration', 'production': 'Hands at desk'}
+        text = h.render_external_brief(brief, author_decisions=decisions)
         self.assertIn('## Psychology', text)
         self.assertNotIn('concept_id', text)
-        for forbidden in ('VOC-001', 'EV-99', 'CL-L01', 'concept_id', 'Voz do cliente', 'see sheet', 'A17:C17', 'spreadsheet'):
+        for forbidden in ('VOC-001', 'EV-99', 'CL-L01', 'concept_id', 'Voz do cliente', 'see sheet', 'A17:C17', 'spreadsheet', 'cell A17', 'célula A17', 'sheet A17', 'aba A17', 'pattern_id', 'research_observations'):
             bad = dict(brief, Psychology=brief['Psychology'] + ' ' + forbidden)
             with self.subTest(forbidden=forbidden), self.assertRaises(ValueError):
-                h.render_external_brief(bad)
+                h.render_external_brief(bad, author_decisions=decisions)
+        private_brief = dict(brief, Production=brief['Production'] + ' A17')
+        with self.subTest(private_identifier='A17'), self.assertRaises(ValueError):
+            h.render_external_brief(private_brief, author_decisions=decisions,
+                                    internal_identifiers=('A17',))
+        for term in ('B12', 'D3', 'SPF50', 'Vitamin B12 and D3; sunscreen SPF50'):
+            product_brief = dict(brief, Production=brief['Production'] + ' ' + term)
+            before = copy.deepcopy((product_brief, decisions))
+            with self.subTest(term=term):
+                self.assertIn(term, h.render_external_brief(
+                    product_brief, author_decisions=decisions))
+                self.assertIn(term, h.render_external_brief(
+                    product_brief, author_decisions=decisions, internal_identifiers=('A17',)))
+                self.assertEqual((product_brief, decisions), before)
+        for field in ('concept', 'format', 'production', 'source'):
+            for sentinel in ('n/v', 'UNKNOWN', 'To be defined', 'n/a', 'pendente',
+                             'pending', 'desconhecido', 'none', 'null', 'TBD', 'a definir'):
+                bad_decisions = dict(decisions, **{field: sentinel})
+                before = copy.deepcopy(bad_decisions)
+                with self.subTest(field=field, sentinel=sentinel):
+                    with self.assertRaises(ValueError):
+                        h.render_external_brief(brief, author_decisions=bad_decisions)
+                    self.assertEqual(bad_decisions, before)
+        for term in ('B12', 'D3', 'SPF50'):
+            with self.subTest(term=term):
+                prose = dict(brief, Production='Choice: show the product labeled ' + term + '.')
+                self.assertIn(term, h.render_external_brief(prose, author_decisions=decisions))
         with self.assertRaises(ValueError):
-            h.render_external_brief(dict(brief, Psychology='Creates credibility.'))
+            h.render_external_brief(dict(brief, Psychology='Creates credibility.'), author_decisions=decisions)
 
 
 if __name__ == '__main__':

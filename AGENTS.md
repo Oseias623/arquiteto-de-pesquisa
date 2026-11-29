@@ -19,6 +19,9 @@ Este repositório faz **pesquisa de anúncios por produto**. Ele varre a Bibliot
 
 Sem navegador, as etapas Meta, Reddit e descoberta de vídeos do TikTok ficam sem execução. Registre isso na aba *IA e o que travou* e siga com o que roda por script.
 
+## Pesquisa não decide produção
+Leia também `.claude/skills/pesquisa-produto-automatica/references/research-observations.md`. Separe `research_observations`, `hypotheses` e `author_decisions`. IA resume VOC equilibrada, público/consciência proposta e padrões de anúncios com IDs únicos, denominadores, fontes e limites. Autor escolhe conceito/formato/produção após examinar referências do nicho e de outros nichos (amostras separadas). Vinte ideias não são vinte ângulos observados. Sem visual verificado, formato visual fica desconhecido. Não preencher autoria nem justificar uma escolha feita pela IA.
+
 ## Regras que não mudam
 - **Segredos:** nunca escreva token, senha, cookie, código de verificação ou chave em arquivo versionado, em commit ou em log. Credencial vai só no `.env`, que é ignorado, ou no login da própria ferramenta (gcloud, navegador).
 - **Navegador:** somente leitura. Não curta, não siga, não comente e não clique em botões do TikTok. Abra no máximo 2 navegadores; a Biblioteca da Meta roda em um só, em série.

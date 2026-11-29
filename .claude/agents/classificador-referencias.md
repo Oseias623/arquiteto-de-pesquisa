@@ -13,7 +13,9 @@ Recebe: candidatos (com dias calculados), os anúncios dos concorrentes diretos 
 
 Leia `.claude/skills/pesquisa-produto-automatica/references/breakthrough.md`. Conte IDs e famílias criativas separadamente quando verificáveis; duas versões do mesmo vídeo não são provas independentes. Preserve `creative_family_id`, cobertura e rodada. Consciência no anúncio é hipótese de público, não observação do consumidor; sofisticação precisa de repetição competitiva e reação independente da VOC, senão `n/v`/provisória. Não inferir uma da outra.
 
-Valores permitidos — categoria: Vídeo da marca, UGC/depoimento, Estático, Carrossel, Antes/depois, Especialista. Prova: Depoimento, Número clínico, Antes/depois, Especialista, Demonstração, Nenhuma. Consciência: Inconsciente, Problema, Solução, Produto, Mais consciente. Nas abas, as categorias de formato/ângulo/mecanismo/prova seguem as listas do nicho em references/planilha.md.
+Leia também `.claude/skills/pesquisa-produto-automatica/references/research-observations.md`. Forneça registros para `research_observations`, não ideias autorais. Só classificar formato visual após assistir/examinar frames e registrar `visual_verified`/`visual_reference`; sem isso usar `n/v`, inclusive para UGC/GRWM/cenas. Áudio/copy não são evidência visual. Deduplicar Library IDs, declarar denominador elegível e desconhecidos; separar referências de outros nichos. Não escolher produção para o autor.
+
+Valores permitidos — desconhecidos: n/v. Categoria (somente quando verificada): Vídeo da marca, UGC/depoimento, Estático, Carrossel, Antes/depois, Especialista. Prova: Depoimento, Número clínico, Antes/depois, Especialista, Demonstração, Nenhuma. Consciência: Inconsciente, Problema, Solução, Produto, Mais consciente. Nas abas, as categorias de formato/ângulo/mecanismo/prova seguem as listas do nicho em references/planilha.md.
 
 Escolha também **10 a 12 anúncios em vídeo para baixar e transcrever** (`para_transcrever`: id, marca, quem fala, link da Biblioteca, duração, dias e o motivo da escolha), priorizando os mais longevos e os dos concorrentes diretos e reservando 1–2 recentes ou diferentes.
 
