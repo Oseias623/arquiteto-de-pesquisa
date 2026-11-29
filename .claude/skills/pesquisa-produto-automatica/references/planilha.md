@@ -27,13 +27,16 @@ já aplica tudo isto: o JSON leva só o conteúdo.
 | Dropdowns | Validação de lista nas linhas 5–200 da coluna |
 | Contagens | Intervalos `$X$5:$X$1000` |
 
-## As 10 abas, nesta ordem
+## Contrato incremental e instâncias com 13 abas
+Leia `breakthrough.md`. Dez abas são o gerador legado, não licença para apagar extensões existentes. Em planilha com G/H/I use `--base existente.xlsx` e saída nova; nunca regerar por cima. `breakthrough` acrescenta claims em Produto, evidências em Voz e decisões em F abaixo do conteúdo. Autoria, fórmulas, IDs e abas existentes não são deslocados.
+
+## As 10 abas legadas, nesta ordem
 
 ### 1. `Produto [nome do produto]`  (ex.: `Produto Lumi Radiance`)
 - A1 (negrito 11): `Produto anunciado no ângulo [ângulo]: [nome oficial completo] ([observação, ex.: data da escolha])`
-- A2: `O que está aqui é o texto oficial da [marca]. Só use no anúncio o que está nesta aba.`
+- A2: `Declarações oficiais da [marca]; suporte e autorização de uso exigem revisão separada.`
 - Linha 4: **A** `Campo` · **B** `Informação` · **C** `Fonte`
-- Linhas de pares Campo/Informação/Fonte, nesta sequência no gabarito: Código · Preço ([país]) · Loja de afiliado · Promessa oficial (verbatim entre aspas) · Prova oficial (verbatim + asterisco/condição) · Como usar · Selos · Ingredientes (INCI) · Linha · Atenção (divergências de terceiros, ex.: Amazon com ingrediente que não está na página oficial).
+- Linhas de pares Campo/Informação/Fonte, nesta sequência no gabarito: Código · Preço ([país]) · Loja de afiliado · Promessa oficial (verbatim entre aspas) · Declaração oficial de resultado (verbatim + asterisco/condição; suporte separado) · Como usar · Selos · Ingredientes (INCI) · Linha · Atenção (divergências de terceiros, ex.: Amazon com ingrediente que não está na página oficial).
 - Depois de 1 linha vazia, seção em **negrito** em A: `O que muda na pesquisa`, com as linhas `Continua valendo` · `Sai` · `Muda` · `Novo trunfo` (Fonte = aba/coluna que sustenta, ex.: `Aba Amostra, coluna Q`).
 - Depois de 1 linha vazia, seção em **negrito**: `Pendências de pesquisa`, linhas numeradas 1, 2, 3… em A e a pendência em B.
 - Larguras: A 21,4 · B 70,1 · C 47,6. Freeze A5.
@@ -137,7 +140,7 @@ Antigo `Amostra 3 marcas` (3 marcas por volume de anúncios). O script aceita a 
 - Larguras: A 27,6 · F 15,1. Freeze A5.
 
 ### 8. `Voz do cliente`
-- A1: `Frases reais do público (verbatim, em [idioma]). Use para ganchos e para provar as lacunas.`
+- A1: `Frases reais do público (verbatim, em [idioma]). Use para conhecer desejos, crenças, alternativas e refutar hipóteses.`
 - A2: legenda padrão.
 - Linha 4: **A** `Frase` · **B** `Tema` · **C** `Fonte` · **D** `Sobre (marca ou genérico)`
 - C = URL da fonte (pode ter observação depois: `… (comentário, vídeo X)`); D = `Genérico` ou `Marca [marca]`.

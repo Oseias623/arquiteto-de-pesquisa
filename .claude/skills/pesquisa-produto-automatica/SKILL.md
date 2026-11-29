@@ -10,7 +10,9 @@ Você é o **orquestrador**. Distribua o trabalho entre trabalhadores (panes no 
 <!-- Não escreva cifrão seguido de número neste arquivo: o carregador de skills troca esses trechos pelos argumentos da chamada. Fórmulas com referência absoluta ficam só em references/planilha.md. -->
 Antes de começar, leia:
 - `references/regras.md` — regras de conteúdo que todo subagente deve seguir (cole-as no prompt de cada um).
-- `references/planilha.md` — esquema exato das 10 abas.
+- `references/planilha.md` — dez abas legadas e preservação de extensões G/H/I.
+- `references/breakthrough.md` — contrato aditivo 2.0, decisões, claims e gates.
+- `references/ux-brief-externo.md` — camada humana, famílias de ângulos e brief externo autossuficiente; sem geração automática nas células.
 - `references/brief.md` — modelo do brief (etapa 2), só quando o usuário pedir.
 - `references/advertorial.md` — advertorial (etapa 2b), um por brief, só quando o usuário pedir.
 
@@ -32,6 +34,7 @@ Use quando o usuário pedir "híbrido" ou quando você estiver na VPS (Hermes). 
 - O Mac pode trazer o resultado de volta com `sh scripts/sincronizar.sh receber [produto]`. Os dados da pesquisa nunca passam pelo Git.
 
 ## Passo 0 — Briefing
+Antes de perguntar, inventarie produto/VOC/brief e decisões existentes com suas fontes. Registre decisão pendente, hipótese inicial/rival, orçamento de coleta e regra de parada de `breakthrough.md`. Não repetir respostas recuperáveis.
 Precisa de: produto (nome exato), link oficial, país da Biblioteca (não presumir BR), idioma dos anúncios, ângulo/dor, modelo de venda (afiliado, DTC, infoproduto…), destino (pasta do Drive ou pasta local). Pergunte **só** o que faltar, numa mensagem. Com o mínimo, comece.
 
 ## Passo 1 — Checar ferramentas (silencioso)
@@ -59,26 +62,26 @@ Pasta de trabalho da pesquisa: `pesquisas/[produto]/` (JSON intermediários, bru
 | coletor Reddit (navegador) | já | subreddits do nicho + termos da dor | `voz-cliente/brutos/reddit_navegador/reddit_navegador.jsonl` (≥40 comentários) |
 | coletor TikTok (navegador) | já | termos da dor + produto | `voz-cliente/brutos/tiktok_navegador/videos.txt` (~15–30 URLs de vídeo) |
 
-**Voz do cliente é por script:** `coletor-voz-cliente` roda `scripts/voz_cliente/coletar.py` — YouTube via yt-dlp (~1.800 comentários em ~3 min) + TikTok via `tiktok.py` (~1.150 comentários de 27 vídeos em ~1,5–2,5 min) + Reddit relido dos arquivos do navegador — e só classifica os candidatos (cota mínima por fonte = N/5). Rode-o **depois** dos coletores de navegador, ou de novo com `--so-filtrar --coletar-tiktok` (não refaz o YouTube; baixa o TikTok do `videos.txt` e relê o Reddit). Passe `--dor 'melasma; sun spots; …'` com sinônimos da dor: sem eles, relatos emocionais que não usam o termo exato caem como irrelevantes.
+**Voz do cliente é por script:** `coletor-voz-cliente` roda `scripts/voz_cliente/coletar.py` — YouTube via yt-dlp (~1.800 comentários em ~3 min) + TikTok via `tiktok.py` (~1.150 comentários de 27 vídeos em ~1,5–2,5 min) + Reddit relido dos arquivos do navegador — e classifica candidatos com diversidade de intenção, fonte e marca (N limitado pode impedir quotas). Ler também `contagens.auditoria` dos cortes relevantes; score não é desejo de mercado. Rode-o **depois** dos coletores de navegador, ou de novo com `--so-filtrar --coletar-tiktok` (não refaz o YouTube; baixa o TikTok do `videos.txt` e relê o Reddit). Use `--termos` para categoria, situação, desejo positivo, satisfação, rotina, crenças/dúvidas, identificação e alternativas; `--dor` continua alias legado para termos extras de relevância. Dor/emoção não são obrigatórias. Sem nova coleta autorizada, `--so-filtrar` sem `--coletar-tiktok`.
 
 **Reddit pelo navegador** (API anônima, curl_cffi e criação de app estão bloqueados) — o navegador **lê**, o agente **grava**: busque **dentro** dos subreddits do nicho (nunca na busca geral), com termos de 1–2 palavras, e só navegue por URL (não vote, não entre, não comente).
 1. Comentários direto: `https://www.reddit.com/r/SUB/search/?q=TERMO&type=comments&sort=top` → cada leitura traz ~6–9 comentários com texto, votos e o link (`elements` com href `/r/SUB/comments/POST/slug/CID/`). A leitura é truncada a partir do **topo** da página: rolar não pagina; troque de termo/subreddit.
-2. Tópico inteiro (rende mais: ~25 comentários por leitura, com pontos): abra um tópico emocional achado no passo 1 em `https://old.reddit.com/r/SUB/comments/POST/slug/?sort=top&depth=1`. Só os 2–3 primeiros comentários trazem o `permalink` com CID nos `elements` (limite de 120); os demais ficam com o link do tópico.
+2. Tópico inteiro (rende mais: ~25 comentários por leitura, com pontos): abra um tópico relevante (positivo, neutro, ambivalente ou crítico) achado no passo 1 em `https://old.reddit.com/r/SUB/comments/POST/slug/?sort=top&depth=1`. Só os 2–3 primeiros comentários trazem o `permalink` com CID nos `elements` (limite de 120); os demais ficam com o link do tópico.
 3. Monte um lote JSON e grave com `python3 scripts/voz_cliente/reddit_navegador.py <pasta>/brutos/reddit_navegador/reddit_navegador.jsonl lote.json` — lote = `[{"subreddit":"…","termo":"…","titulo":"…","permalink":"/r/…/comments/ID/…/CID/","likes":372,"texto":"<verbatim>"}]` (contrato no topo de `reddit.py`). O script deduplica, converte "1.7K", cria id para link de tópico e não aceita autor. **Texto inteiro e verbatim** (aspas curvas, quebras de linha, erros de digitação); comentário cortado pela truncagem não entra. Guarde os lotes em `reddit_navegador/lotes/`.
-4. Para objeção à marca: `r/antiMLM` com `q=[marca] skincare` e o tópico "What is the deal with [marca]" em old.reddit. Meta: ≥40 comentários de ≥4 subreddits (~20 leituras, ~15 min).
+4. Balanceie marca/produto reviews, satisfação, recompra e avaliações neutras; não completar quota inventando. Para objeção à marca (um recorte, não a percepção inteira): `r/antiMLM` com `q=[marca] skincare` e o tópico "What is the deal with [marca]" em old.reddit. Meta: ≥40 comentários de ≥4 subreddits (~20 leituras, ~15 min).
 
 **TikTok: navegador descobre → script coleta.** A busca exige assinatura (só no navegador); os comentários saem por script sem login. (1) No navegador: `https://www.tiktok.com/search/video?q=TERMO`, role uma vez (`scroll` 1500) e leia: os `elements` trazem `https://www.tiktok.com/@user/video/ID`. **Não clique em nada** (índices mudam entre leituras; um clique errado já favoritou um vídeo na conta). (2) Grave as URLs em `<pasta>/brutos/tiktok_navegador/videos.txt`, uma por linha, com `# termo: TERMO` antes de cada grupo (opcional: `URL<TAB>legenda`). (3) `coletar.py` (ou `python3 scripts/voz_cliente/tiktok.py --videos …/videos.txt --saida …/brutos/tiktok.jsonl`) baixa até 150 comentários de 1º nível por vídeo via `curl_cffi` (`/api/comment/list/`, pausa de 1 s), com a legenda do vídeo como título; sem `curl_cffi` registra em `nao_consegui` e segue. A busca segue o país/idioma da conta logada (conta BR: termo de marca traz vídeos em espanhol/português) — prefira termos da dor em inglês; o filtro descarta outro idioma pelo `comment_language` do TikTok. **Plano B sem navegador** (navegador travado ou ocupado com a Meta): descubra os vídeos por WebSearch `site:tiktok.com TERMO` — as URLs `/@user/video/ID` dos resultados vão direto para o `videos.txt` (testado 2026-11-25: 17 vídeos, 464 comentários).
 
 **Palavras-chave da Meta: pesquise antes de varrer (nunca só o termo amplo).** Um termo solto como "dark spots" traz shampoo, Groupon, clínica e app; a varredura só rende com termos específicos do produto e dos concorrentes. Ordem: (1) `pesquisador-produto` e a coleta de voz do cliente rodam **primeiro** (são scripts e não disputam o navegador); (2) você levanta as palavras-chave; (3) só então lança o `varredor-meta`.
 Fontes das palavras-chave:
-- **Produto** (`produto.json`): nome, categoria, ingredientes-chave e o mecanismo (ex.: uva-ursi → 'bearberry', 'alpha arbutin'), o número da prova (ex.: 'melanin', 'in 4 weeks').
-- **Voz do cliente** (`voz-cliente/brutos/*.jsonl`): conte por código as marcas, os ingredientes e as palavras da dor mais citados nos comentários — viram o balde de concorrentes e o de dor na boca do cliente (piloto Lumi: Remedy, Eucerin/Thiamidol, Anua, Topicals Faded, The Ordinary; 'age spot', 'melasma', 'brown spot').
+- **Produto** (`produto.json`): nome, categoria, ingredientes-chave e processo alegado (não inferir ingrediente equivalente ou mecanismo), a declaração quantitativa (ex.: 'melanin', 'in 4 weeks').
+- **Voz do cliente** (`voz-cliente/brutos/*.jsonl`): conte por código as marcas, os ingredientes e as palavras da situação, ganho positivo, crenças e alternativas mais citadas nos comentários — viram o balde de concorrentes e o de dor na boca do cliente (piloto Lumi: Remedy, Eucerin/Thiamidol, Anua, Topicals Faded, The Ordinary; 'age spot', 'melasma', 'brown spot').
 - **Mais vendidos da categoria**: WebSearch '[categoria] best seller Amazon [ano]' (piloto: Topicals Faded, Good Molecules, Murad, Caudalie, Garnier, La Roche-Posay).
 - **Pesquisa anterior do mesmo nicho** no Drive/`gabarito/` (páginas que lideraram, termos que renderam).
-Monte 20–30 termos em 5 baldes — categoria específica ('dark spot serum', não 'dark spots'), dor na boca do cliente, mecanismo/ingrediente, oferta/prova, **concorrentes pelo nome** — e marque com * os 6–8 principais. Todos os termos vão com `start_date[max]=` (data da consulta − 100 dias; testado: o filtro funciona e traz só longevos); os marcados com * também sem o filtro, para ver o que roda hoje. Relevância estrita na coleta: só o tipo de produto pesquisado; descartes contados no protocolo. Um único `varredor-meta`, em série (ver limite de navegadores). Para a voz do cliente, inclua termos de **objeção à marca** (ex.: "[marca] scam", "[marca] review") — é onde aparece o que o anúncio precisa responder.
+Inclua ganho positivo, identificação, satisfação e alternativas extraídos da VOC, sem jargão. Monte dentro do orçamento termos nos baldes — categoria específica ('dark spot serum', não 'dark spots'), dor na boca do cliente, mecanismo/ingrediente, oferta/prova, **concorrentes pelo nome** — e marque com * os 6–8 principais. Todos os termos vão com `start_date[max]=` (data da consulta − 100 dias; testado: o filtro funciona e traz só longevos); os marcados com * também sem o filtro, para ver o que roda hoje. Relevância estrita na coleta: só o tipo de produto pesquisado; descartes contados no protocolo. Um único `varredor-meta`, em série (ver limite de navegadores). Para a voz do cliente, inclua termos de **objeção à marca** (ex.: "[marca] scam", "[marca] review") — é onde aparece o que o anúncio precisa responder.
 
 ## Passo 3 — Consolidar (você, com código)
-1. Junte os JSON dos varredores; **deduplique por Library ID**.
+1. Junte os JSON dos varredores; **deduplique por Library ID** literal. Preserve família criativa quando demonstrada, rodada/cobertura e conte famílias separadamente. Zero numa busca não prova exclusividade.
 2. Calcule dias desde o início **por código** (data da consulta − data de início).
 3. **Candidatos** = ativos com > 100 dias (se vier < 15, baixe para > 60 e registre).
 4. **Até 5 concorrentes diretos** → base da aba *Amostra concorrentes*. Concorrente direto = vende produto **semelhante** ao pesquisado para a **mesma dor**, com preço próximo, e anuncia na Meta agora. Critérios, nesta ordem:
@@ -94,10 +97,10 @@ Monte 20–30 termos em 5 baldes — categoria específica ('dark spot serum', n
 - `transcritor`: 2 panes, cada um com metade da lista, **um vídeo por vez** (o whisper ocupa a CPU; ~1 min por vídeo neste Mac). Transcrição separada em gancho visual / falado / texto na tela / body / CTA, com cobertura declarada.
 
 ## Passo 5 — Síntese
-`sintetizador` recebe tudo (produto, referências, transcrições, voz do cliente) e devolve as abas *B-E Padrões* e *F - Big ideas + lacuna*.
+`sintetizador` recebe tudo (produto, referências, transcrições, voz do cliente) e devolve as abas *B-E Padrões* e *F - Big ideas + lacuna*. Antes da ideação, reúne evidências, claims e decisões no objeto `breakthrough` (schema_version 2.0), conforme `references/breakthrough.md`. Contraprova pode derrubar rota; consciência e sofisticação independentes. Não preencher autoria.
 
 ## Passo 6 — Montar a planilha
-Siga `references/planilha.md` à risca (10 abas, cabeçalho na linha 4, colunas amarelas vazias para o usuário). Nome: `Pesquisa [ângulo] ([produto]) - [país]`.
+Siga `references/planilha.md`: dez abas na geração nova; numa instância com treze, preservar todas via `--base existente.xlsx` para saída nova. Não recriar G/H/I nem apagar extensões. Cabeçalho legado na linha 4, colunas autorais preservadas; o contrato adiciona blocos após o conteúdo. Nome: `Pesquisa [ângulo] ([produto]) - [país]`.
 - **Monte o `.xlsx`** em `pesquisas/[produto]/`. Monte um JSON com o conteúdo (formato no topo do script) e rode:
   `python3 scripts/montar_planilha.py pesquisa.json "pesquisas/[produto]/Pesquisa [ângulo] ([produto]) - [país].xlsx" --estrito`
   O script já aplica cabeçalhos, cores, dropdowns, fórmulas (`LEN`, dias = data da consulta − `DATE(...)`, `COUNTA`/`AVERAGE`/`MEDIAN`/`COUNTIF`, `%`), blocos de contadores e freeze. Os avisos que ele imprime são pendências: corrija ou registre em *IA e o que travou*.
@@ -107,15 +110,15 @@ Siga `references/planilha.md` à risca (10 abas, cabeçalho na linha 4, colunas 
 
 ## Passo 7 — Verificar (obrigatório) e entregar
 Releia a planilha e confira:
-- [ ] as 10 abas com os nomes e a ordem de `references/planilha.md`; cabeçalho na linha 4 com os nomes literais
+- [ ] abas legadas com nomes/ordem de `references/planilha.md`; no incremento, todas as abas originais inclusive G/H/I intactas; cabeçalhos e células existentes preservados
 - [ ] ≥10 referências na aba A, cada uma com link (`?id=`), `Tempo rodando` e `Dias ativos` por fórmula (data da consulta em N2, fixa, menos `DATE(...)` — ver `references/planilha.md`)
-- [ ] colunas amarelas (A: I · Transcrições: S · Amostra: K, L e S · B-E: E · F: E) pintadas e, salvo Transcrições S, vazias
+- [ ] colunas amarelas (A: I · Transcrições: S · Amostra: K, L e S · B-E: E · F: E) pintadas; na geração nova, salvo Transcrições S, vazias; no incremento, conteúdo autoral existente preservado exatamente
 - [ ] dropdowns preenchidos só com valores da lista; os blocos de contadores (A: T:V · Amostra: U:W, por marca, formato, ângulo, mecanismo e prova) somam o total de linhas
 - [ ] aba *Amostra concorrentes* (não mais *Amostra 3 marcas*) com o quadro *Concorrentes diretos* (U4) preenchido: até 5 marcas, cada uma com produto, preço visto (ou `n/v`), mecanismo, **por que é concorrente direto**, link `view_all_page_id` e contagem de anúncios ativos > 0; nomes do quadro iguais aos da coluna Marca
 - [ ] nenhuma fórmula com erro (#ERROR!, #NAME?, #VALUE!) e IDs sem notação científica (nada de `2,54937E+15`)
 - [ ] toda frase de cliente tem link e marcação `Marca [marca]`/`Genérico`
 - [ ] nenhuma palavra proibida (ver regras)
-- [ ] claims do produto só da página oficial (aba Produto, com fonte)
+- [ ] declaração oficial, mecanismo, medida e suporte separados; gates conservadores e IDs de decisões resolvidos; revisar contraprovas
 - [ ] bloqueios registrados em *IA e o que travou*; fontes com URL em *Fontes*
 
 Entrega no chat (até 10 linhas): 3–5 achados acionáveis, principais limitações, link/arquivo da planilha. Ofereça a etapa 2: o brief, **no modelo de `references/brief.md`** (perguntas Psychology → Production → CTA, um brief por hipótese de teste).

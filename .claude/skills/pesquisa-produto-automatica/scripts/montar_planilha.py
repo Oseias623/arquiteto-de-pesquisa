@@ -98,6 +98,8 @@ PROIBIDAS = ["vencedor", "campeao", "escalado", "lucrativo", "perdedor", "domina
 URL_RE = re.compile(r"^https?://\S+$")
 SECOES_PADROES = {"B": "B. Ângulo", "C": "C. Formato", "D": "D. Gancho", "E": "E. Mecanismo"}
 
+from breakthrough import normalizar_breakthrough
+
 avisos = []
 
 
@@ -257,7 +259,7 @@ def bloco_contador(ws, linha, col, rotulo, titulo_pct, opcoes, col_dados, ref_to
 def aba_produto(wb, spec, aba):
     ws = wb.create_sheet(nome_aba(aba.get("nome") or f"Produto {spec['produto']}"))
     titulo(ws, aba, f"Produto anunciado no ângulo {spec.get('angulo', '')}: {spec['produto']}",
-           f"O que está aqui é o texto oficial d{spec['_marca_art']}. Só use no anúncio o que está nesta aba.", negrito=True)
+           f"Declarações oficiais d{spec['_marca_art']}; suporte e autorização de uso exigem revisão separada.", negrito=True)
     cabecalho(ws, 4, 1, ["Campo", "Informação", "Fonte"])
     r = 5
     for ln in normalizar(aba.get("linhas", []), ["campo", "informacao", "fonte"]):
@@ -542,8 +544,8 @@ def aba_big_ideas(wb, spec, aba):
 def aba_voz(wb, spec, aba):
     ws = wb.create_sheet("Voz do cliente")
     idioma = f"em {spec['idioma']}" if spec.get("idioma") else "no idioma original"
-    titulo(ws, aba, f"Frases reais do público (verbatim, {idioma}). Use para ganchos e para provar as "
-                    "lacunas.", LEGENDA)
+    titulo(ws, aba, f"Frases reais do público (verbatim, {idioma}). Conhecer desejos, crenças, alternativas "
+                    "e refutar hipóteses.", LEGENDA)
     cabecalho(ws, 4, 1, ["Frase", "Tema", "Fonte", "Sobre (marca ou genérico)"])
     chaves = ["frase", "tema", "fonte", "sobre"]
     for i, ln in enumerate(normalizar(aba.get("linhas", []), chaves), 1):
@@ -601,7 +603,68 @@ def verificar_palavras(wb):
                             avisos.append(f"{ws.title}!{c.coordinate}: palavra proibida '{p}'")
 
 
-def montar(spec, saida):
+def aplicar_breakthrough(wb, spec):
+    """Acrescenta registros abaixo do conteúdo, sem mover células ou criar abas."""
+    data = normalizar_breakthrough(spec["breakthrough"])
+    produto = spec.get("abas", {}).get("produto", {}).get("nome") or f"Produto {spec['produto']}"
+    destinos = [(nome_aba(produto), "claims"), ("Voz do cliente", "evidencias"),
+                ("F - Big ideas + lacuna", "decisoes")]
+    # Validar todos os destinos antes de escrever qualquer célula.
+    for nome, grupo in destinos:
+        if nome not in wb.sheetnames:
+            raise ValueError(f"Aba ausente: {nome}; informe abas.produto.nome exato")
+        if any(c.value == "Breakthrough 2.0 — " + grupo for row in wb[nome] for c in row):
+            raise ValueError(f"Registro já existe em {nome}; revisão manual, não duplicar")
+    for nome, grupo in destinos:
+        if not data[grupo]:
+            continue
+        ws = wb[nome]
+        start = ws.max_row + 2
+        texto(ws, f"A{start}", "Breakthrough 2.0 — " + grupo, fonte=FONTE_NEG)
+        fields = list(dict.fromkeys(key for row in data[grupo] for key in row))
+        cabecalho(ws, start + 1, 1, fields)
+        for j, key in enumerate(fields, 1):
+            texto(ws, ws.cell(start + 1, j).coordinate, key, fonte=FONTE_CAB, forcar_texto=True)
+        for i, row in enumerate(data[grupo], start + 2):
+            for j, key in enumerate(fields, 1):
+                value = row.get(key)
+                if isinstance(value, (dict, list)):
+                    value = json.dumps(value, ensure_ascii=False)
+                texto(ws, ws.cell(i, j).coordinate, value, forcar_texto=True)
+
+
+def preservar_roundtrip(wb):
+    """Preserve empty inline strings and explicit column-outline metadata.
+
+    This does not guarantee preservation of every proprietary XLSX object.
+    """
+    for ws in wb:
+        for row in ws:
+            for cell in row:
+                if cell.value is None and cell.data_type == 'inlineStr':
+                    cell.value = ''
+        ws.column_dimensions.max_outline = ws.sheet_format.outlineLevelCol
+
+
+def montar(spec, saida, base=None):
+    if base is not None:
+        from pathlib import Path
+        from openpyxl import load_workbook
+        if Path(base).resolve() == Path(saida).resolve() or Path(saida).exists():
+            raise ValueError("Modo incremental exige saída nova; nunca sobrescreve original")
+        if Path(base).suffix.lower() != ".xlsx" or Path(saida).suffix.lower() != ".xlsx":
+            raise ValueError("Modo incremental suporta somente .xlsx, sem macros")
+        if "breakthrough" not in spec:
+            raise ValueError("Modo incremental exige contrato breakthrough")
+        wb = load_workbook(base, data_only=False)
+        try:
+            preservar_roundtrip(wb)
+            aplicar_breakthrough(wb, spec)
+            wb.save(saida)
+        except Exception:
+            wb.close()
+            raise
+        return wb
     spec.setdefault("_prod_art", spec.get("produto_com_artigo") or f"o {spec['produto']}")
     spec.setdefault("_marca_art", spec.get("marca_com_artigo") or f"a {spec.get('marca', '')}".strip())
     wb = Workbook()
@@ -610,19 +673,25 @@ def montar(spec, saida):
     for chave, fn in ABAS:
         nomes = AMOSTRA_SINONIMOS if chave == "amostra" else [chave]
         fn(wb, spec, next((abas[n] for n in nomes if n in abas), {}))
+    if "breakthrough" in spec:
+        aplicar_breakthrough(wb, spec)
     verificar_palavras(wb)
     wb.save(saida)
     return wb
 
 
 if __name__ == "__main__":
-    args = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if len(args) != 2:
-        sys.exit(__doc__.split("Formato do JSON")[0])
-    with open(args[0], encoding="utf-8") as f:
-        montar(json.load(f), args[1])
+    import argparse
+    ap = argparse.ArgumentParser(description="Gera planilha ou acrescenta contrato em cópia .xlsx")
+    ap.add_argument("entrada")
+    ap.add_argument("saida")
+    ap.add_argument("--base", help=".xlsx existente; preserva todas as abas, inclusive G/H/I")
+    ap.add_argument("--estrito", action="store_true")
+    args = ap.parse_args()
+    with open(args.entrada, encoding="utf-8") as f:
+        montar(json.load(f), args.saida, base=args.base)
     for a in avisos:
         print("AVISO:", a)
-    print("ok:", args[1])
+    print("ok:", args.saida)
     if avisos and "--estrito" in sys.argv:
         sys.exit(1)
