@@ -162,6 +162,12 @@ Antigo `Amostra 3 marcas` (3 marcas por volume de anúncios). O script aceita a 
 - Linha 4: **A** `Fonte` · **B** `URL`. Busca na Biblioteca = URL da busca/página com filtros; conector sem URL = `Conector Meta no Claude (sem URL)`.
 - Larguras: A 52,6 · B 65,1. Freeze A5.
 
+## Abas extras (opcionais, depois das legadas)
+Não substituem as dez abas; vêm depois de `Fontes` e nunca mudam a ordem das legadas.
+- `Google — criativos` (Passo 3b): 1 linha por criativo lido. Colunas: ID do criativo (CR…) · Link · Formato · Primeira/última exibição · Headline · Long headline · Descrição · Destino · Tipo de destino · ID do vídeo no YouTube · Duração · Produto · Oferta · Prova · Relação com a Meta (igual/adaptação/diferente/n/v + ID Meta) · Vídeo no Drive · Frame no Drive · Observação.
+- `Google — filtros`: cada filtro tentado (país, período, formato) e a contagem que a Central mostrou.
+- `Meta — Vídeos examinados` (quando a entrega cita mais vídeos do que os de referência): 1 linha por vídeo. Colunas: Library ID · Link · Marca/página · É do produto? · Status · Início · Fim · Duração · Formato visual · Gancho visual · Gancho falado · Texto na tela · Estrutura · Ângulo · Mecanismo · Prova · Oferta/CTA · Público aparente · Vídeo no Drive · Frame no Drive · Transcrição (link) · Print do card · **Fala completa** (texto inteiro da transcrição; coluna larga, sem quebra). A fala completa fica aqui, não no documento de leitura.
+
 ## Regras técnicas
 
 - **IDs da Meta sempre texto.** No .xlsx: célula string com formato `@` (o script faz). No Google Sheets via API: gravar `'` + ID. Nunca número: acima de 15 dígitos o Sheets mostra `2,54937E+15` e perde dígitos (IDs de 17 dígitos não cabem num número). No JSON, ID vai como string.
