@@ -13,6 +13,8 @@ Uso:
 - Grupos: Marca (e "checagem de confiança" para review/legit/scam/complaint; "preço e alternativa" para
   discount/code/dupe), Concorrentes, Público e necessidade, Categoria (onde comprar / validar) e Categoria.
 - Termo repetido entre arquivos: fica o do primeiro arquivo passado (passe primeiro a lista escolhida).
+- Não interprete "∞" como ausência de buscas nem calcule a base anterior a partir de "+9.900%": sem os volumes
+  históricos detalhados isso não é quantificável. Mostre sempre a variação de 3 meses junto da anual.
 - Saída: JSON {"cabecalho": [...], "linhas": [...]} pronto para a aba "Google Ads — palavras-chave".
 """
 import argparse
@@ -88,7 +90,7 @@ def main():
             tres = d.get("Three month change", d.get("Mudança em três meses", ""))
             ano = d.get("YoY change", d.get("Mudança YoY", ""))
             linhas.append([k, grupo(k), faixa(d.get("Avg. monthly searches")), tres,
-                           "∞ (sem buscas no ano anterior)" if ano == "∞" else ano,
+                           ano,
                            d.get("Competition", ""), d.get("Top of page bid (low range)") or "—",
                            d.get("Top of page bid (high range)") or "—", d.get("Currency", ""), origem])
     ordem = list(FAIXA.values())[::-1]
