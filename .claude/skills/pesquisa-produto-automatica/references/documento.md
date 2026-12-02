@@ -16,6 +16,7 @@ Estrutura que funcionou (lista do desafio DTC; numere na ordem em que as seçõe
 8. Consumidores (confirma × contradiz × reclamação com a marca, verbatim com link)
 9. Concorrentes (tabela + o que a comparação mostrou)
 10. Google (se houve coleta): um parágrafo do que foi visto + **tabela dos vídeos baixados** (Criativo · Tipo de vídeo · Para quem fala · Duração · Vídeo) + "o que muda em relação à Meta" + Meta × Google lado a lado + o que concluo
+10b. Demanda de busca no Google Ads (se houve coleta), dentro da seção do Google: tabela curta com 10–15 termos que sustentam a leitura (marca, checagem de confiança, público, concorrentes), 4–5 bullets do que isso mostra e uma linha de limites; os demais termos ficam na aba da planilha
 11. TikTok (se houve coleta): onde achei os anúncios (biblioteca só Europa/Reino Unido + perfil que assina), o que há no perfil (volume, legendas, lotes), os tipos de vídeo com link do post e do vídeo no Drive, o que muda em relação à Meta e o que concluo
 12. Insights, e por que cheguei a cada um
 13. Como pesquisei e os limites — **no fim**, curto (tabela de fontes + 5–6 limites)
