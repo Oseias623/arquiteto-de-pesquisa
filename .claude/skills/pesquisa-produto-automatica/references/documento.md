@@ -5,7 +5,7 @@ Use quando o usuário pedir um **documento** além da planilha: pesquisa de cont
 ## Quem lê e o que precisa achar
 Escreva pensando em quem vai **avaliar** o usuário: precisa ver rápido o que foi coletado, o que ele concluiu e **por que**. O documento é do usuário, em primeira pessoa ("comecei pela Biblioteca…", "o que concluo"). Se o pedido trouxer uma lista de perguntas (ex.: o briefing do desafio), **as seções seguem essa lista, na mesma ordem**; extras vêm depois.
 
-Estrutura que funcionou (lista do desafio DTC):
+Estrutura que funcionou (lista do desafio DTC; numere na ordem em que as seções aparecerem):
 1. **O que descobri** — abre o documento. Raciocínio em ordem, 5–7 parágrafos curtos: por onde comecei, o que chamou atenção, o que fui conferir depois, a conclusão de cada etapa. Nada de "leitura em uma página" ou resumo executivo genérico.
 2. O que parece estar funcionando (cada item com "Por que acho isso:" e os anúncios)
 3. O que parece não estar funcionando / menos interessante
@@ -16,9 +16,11 @@ Estrutura que funcionou (lista do desafio DTC):
 8. Consumidores (confirma × contradiz × reclamação com a marca, verbatim com link)
 9. Concorrentes (tabela + o que a comparação mostrou)
 10. Google (se houve coleta): um parágrafo do que foi visto + **tabela dos vídeos baixados** (Criativo · Tipo de vídeo · Para quem fala · Duração · Vídeo) + "o que muda em relação à Meta" + Meta × Google lado a lado + o que concluo
-11. Insights, e por que cheguei a cada um
-12. Como pesquisei e os limites — **no fim**, curto (tabela de fontes + 5–6 limites)
-13. Fontes e anexos
+11. TikTok (se houve coleta): onde achei os anúncios (biblioteca só Europa/Reino Unido + perfil que assina), o que há no perfil (volume, legendas, lotes), os tipos de vídeo com link do post e do vídeo no Drive, o que muda em relação à Meta e o que concluo
+12. Insights, e por que cheguei a cada um
+13. Como pesquisei e os limites — **no fim**, curto (tabela de fontes + 5–6 limites)
+14. A planilha de evidências — um parágrafo com o link e uma linha por aba **visível** (o usuário pode ocultar abas que não quer mostrar; confira `hidden` na API antes de citar)
+15. Fontes e anexos
 
 ## Tom (o que o usuário corrigiu)
 - **Sem aviso de IA** ("Sobre este documento… feito com apoio de IA") e sem rótulos "Interpretação"/"Observado". Separe fato de conclusão com "Por que acho isso:" e "O que concluo:" — continua cumprindo `research-observations.md`, sem cara de relatório de máquina.
@@ -43,3 +45,6 @@ Estrutura que funcionou (lista do desafio DTC):
 3. Escreva `documento.md` com os marcadores e rode `montar_documento.py documento.md --mapa drive_mapa.json --frames … --frames-google … --prints-info prints/info.jsonl --anunciante-google AR… --pasta-id … --titulo "…"` (depois, `--doc-id` para atualizar o mesmo link).
 4. O HTML já sai com 9 pt entre parágrafos (texto colado sem espaço cansa a leitura) e o Doc fica editável. Confira se o usuário edita com a conta dele: o dono é a conta do `gcloud`; se ele usa outra conta do Google, dê **editor** a ela na pasta (pergunte o e-mail).
 5. Antes de substituir um Doc existente, exporte a versão atual (backup) e confira se o usuário editou algo à mão — se editou, aplique as mudanças por cima, não sobrescreva.
+
+## Depois que o usuário editar
+O Doc é dele: depois da primeira entrega, **não republique o HTML inteiro** (apaga o que ele mudou). Para acrescentar algo, insira só o trecho novo pela API do Docs (`batchUpdate` com `insertText` no índice do parágrafo âncora, depois `updateTextStyle` para negrito/links e `createParagraphBullets`), renumere títulos com `replaceAllText` e exporte um backup antes.

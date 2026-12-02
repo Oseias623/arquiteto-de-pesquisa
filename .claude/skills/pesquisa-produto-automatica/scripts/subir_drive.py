@@ -11,7 +11,7 @@ Uso:
   anterior fica no Histórico de versões do Sheets). Use quando já houver pesquisa do mesmo produto e ângulo.
   Sem --atualizar, se já existir uma com o mesmo nome na pasta, cria outra com sufixo de data e hora.
 - Vídeos (*.mp4) vão para a subpasta "Referências (vídeos)" (criada se faltar); os que já existirem com o mesmo nome são pulados.
-  --videos-google DIR: idem, na subpasta "Vídeos do Google".
+  --videos-google DIR / --videos-tiktok DIR: idem, nas subpastas "Vídeos do Google" / "Vídeos do TikTok".
 - --prints DIR: prints dos cards da Biblioteca (*.png, de prints_biblioteca.mjs) na subpasta "Prints da Biblioteca".
 - --frames DIR: um frame por vídeo (*.jpg) na subpasta "Frames dos vídeos".
 - --compartilhar: qualquer pessoa com o link pode VER a pasta (e tudo dentro dela). Use quando o documento for lido
@@ -35,6 +35,7 @@ UPLOAD = "https://www.googleapis.com/upload/drive/v3/files"
 SUBPASTA_VIDEOS = "Referências (vídeos)"
 SUBPASTAS = {"videos": (SUBPASTA_VIDEOS, "*.mp4", "video/mp4"),
              "videos_google": ("Vídeos do Google", "*.mp4", "video/mp4"),
+             "videos_tiktok": ("Vídeos do TikTok", "*.mp4", "video/mp4"),
              "prints": ("Prints da Biblioteca", "*.png", "image/png"),
              "frames": ("Frames dos vídeos", "*.jpg", "image/jpeg")}
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -89,6 +90,7 @@ def main():
     ap.add_argument("--planilha")
     ap.add_argument("--videos")
     ap.add_argument("--videos-google")
+    ap.add_argument("--videos-tiktok")
     ap.add_argument("--prints")
     ap.add_argument("--frames")
     ap.add_argument("--compartilhar", action="store_true")
