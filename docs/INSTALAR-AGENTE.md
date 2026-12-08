@@ -8,6 +8,8 @@ Este projeto roda num **agente que funciona no seu computador**. Escolha o que c
 | **ChatGPT** (Plus, Pro, Business…) | Codex | [B](#b-codex) |
 | Os dois | Qualquer um; os dois rodam a skill | — |
 
+**Atalho:** instale só o agente e cole o [prompt de instalação guiada](PROMPT-INSTALACAO.md). O próprio agente vira seu guia e faz o resto com você.
+
 O chat comum (claude.ai ou chatgpt.com no navegador) **não** roda a pesquisa: ele não abre o terminal, não baixa vídeos e não acessa o navegador logado. Depois de pronta a planilha, ele serve para escrever briefs e advertoriais.
 
 > Os comandos abaixo eram os oficiais em novembro de 2026. Se algum não funcionar, confira na página oficial que está no link de cada seção.
