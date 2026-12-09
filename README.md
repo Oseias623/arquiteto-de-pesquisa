@@ -10,6 +10,44 @@ O resultado é uma planilha de 10 abas com referências, transcrições, padrõe
 
 Funciona no **Claude Code**, no **Overclock**, no **Codex**, no **Gemini CLI** e no **Hermes Agent** (inclusive numa VPS).
 
+## Quem lê o quê neste projeto?
+
+Você não precisa ler todos os arquivos para usar o Arquiteto. Cada parte tem uma função:
+
+### 👤 Para você ler: entender, pedir e avaliar
+
+**Comece por este README.** Ele explica o que o projeto faz, como preparar o ambiente, como pedir uma pesquisa e o que você vai receber.
+
+- [Instalar o agente](docs/INSTALAR-AGENTE.md): tutorial para quem ainda não tem Claude Code ou Codex.
+- [Prompt de instalação guiada](docs/PROMPT-INSTALACAO.md): texto que você entrega ao agente para receber ajuda na configuração.
+- [Contrato de observações e autoria](.claude/skills/pesquisa-produto-automatica/references/research-observations.md): explica a separação entre evidências, hipóteses e decisões do autor. Também é lido pela IA.
+
+Você informa o briefing, acompanha os limites da coleta e avalia a entrega. **A escolha de conceito, formato e produção continua sendo sua.**
+
+### 🤖 Para a IA ler: entender como trabalhar
+
+Estes arquivos são instruções, não programas. Você pode consultá-los, mas não precisa decorar nem colar todos no chat.
+
+| Arquivo ou pasta | Para que serve |
+|---|---|
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md) e [GEMINI.md](GEMINI.md) | Portas de entrada para os agentes: apresentam o projeto e apontam para o roteiro e as regras. |
+| [SKILL.md](.claude/skills/pesquisa-produto-automatica/SKILL.md) | Roteiro completo que orienta a pesquisa. |
+| [references/](.claude/skills/pesquisa-produto-automatica/references/) | Regras de conteúdo, critérios de análise e estrutura da planilha. |
+| [.claude/agents/](.claude/agents/) | Instruções dos papéis especializados, como pesquisar, coletar, transcrever e sintetizar. Não são agentes rodando sozinhos. |
+| [.agents/skills/](.agents/skills/) | Acesso à mesma skill pelo Codex, sem criar outro método de pesquisa. |
+
+A forma de carregar essas instruções depende da ferramenta. Abra o agente na pasta do projeto e siga a configuração descrita abaixo. **Ter os arquivos no GitHub não significa que a IA já os leu.**
+
+### ⚙️ Para o sistema executar: realizar tarefas
+
+Os [scripts de apoio](scripts/) e os [scripts da pesquisa](.claude/skills/pesquisa-produto-automatica/scripts/) são código: verificam o ambiente ou realizam etapas como coleta, transcrição, montagem da planilha e envio ao Drive.
+
+Eles precisam das ferramentas, dos acessos e das permissões adequadas. Não rodam apenas porque você abriu o repositório; são acionados por você ou pelo agente conforme o fluxo.
+
+> **O README explica o projeto para você. As instruções e skills orientam a IA. Os scripts executam as tarefas. Você avalia o resultado e toma as decisões.**
+
+Essa divisão indica a função principal de cada arquivo, não uma proibição de leitura: humanos podem revisar as instruções, e a IA também pode consultar o README.
+
 ## Comece aqui (resumo)
 1. **Escolha um agente que roda no seu computador**, porque a pesquisa executa scripts e abre navegador:
    - **Claude Code** (assinatura Claude);
