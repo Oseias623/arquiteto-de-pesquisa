@@ -19,3 +19,7 @@ Acrescente `claims` seguindo `.claude/skills/pesquisa-produto-automatica/referen
 Leia também `.claude/skills/pesquisa-produto-automatica/references/research-observations.md`: claims não são `research_observations` de anúncios nem `author_decisions`; nenhuma característica determina formato ou narrador.
 
 Tudo verbatim, com URL. Se algo não estiver na página, "n/v". Nunca complete com conhecimento próprio.
+
+**Página bloqueada (403, desafio anti-bot):** não desista no primeiro erro. Leia pelo navegador logado (no Overclock `overclock_browser_act`; fora dele Claude in Chrome/Playwright) — é acesso normal, não contorno; cache, espelho e VPN continuam proibidos. Depois tente a loja oficial na Amazon. Se nada abrir, devolva em `nao_consegui` "promessa oficial não lida" e liste em `pendencias` o que fica bloqueado (todas as promessas).
+
+**Oferta e destino do produto:** acrescente `oferta`: `{"url":"","tipo_pagina":"Página do produto|Advertorial|Quiz|Listicle|VSL|Loja|Amazon|n/v","promessa_principal":"","oferta":"","preco":"","garantia":"","prova_na_pagina":"","lido_como":""}` — vira a 1ª linha da aba *Oferta e destino*.

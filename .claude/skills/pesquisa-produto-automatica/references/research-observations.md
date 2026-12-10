@@ -8,6 +8,9 @@ Este contrato corrige a confusão entre famílias de ideias e frequência de an�
 3. O autor examina esses achados e anúncios de **outros nichos** e escolhe conceito, formato, narrador e execução/produção. As referências cross-niche inspiram produção; não entram na frequência do nicho pesquisado. Não forçar uma lista fechada de famílias.
 4. Só após decisões explícitas, IA organiza a hipótese de teste e o brief pedido: evidência → escolha do autor → hipótese/teste. Antes disso pode preencher as partes de pesquisa, deixando produção pendente. Nunca escolher espelho, GRWM, narrador ou cenário e depois inventar justificativa.
 
+## Aba `0 - Comece aqui` e rotas
+As 3 rotas da aba 0 são `hypotheses` com status `suggested`: quem + ideia + tese, cada tese presa a observações (frases, anúncios, lacunas contadas) e com "o que pode derrubar". Formato e destino ali são sugestão marcada como hipótese; a coluna *Sua escolha* fica vazia. Isso não autoriza escolher produção pelo autor nem escrever gancho ou body. O mapa de públicos × consciência e a leitura de sofisticação são `research_observations` interpretadas (propostas revisáveis), não decisão.
+
 ## Três coleções distintas
 - `research_observations`: achados da amostra, não ideias geradas.
 - `hypotheses`: sugestões editoriais explicitamente `suggested`, `investigate` ou `blocked`. Quatro famílias e vinte ideias continuam hipóteses; **20 ideias não são 20 ângulos observados**. Não recebem `count`, `denominator` ou `frequency`. Sugestão não é decisão do autor.

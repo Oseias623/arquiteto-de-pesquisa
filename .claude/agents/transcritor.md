@@ -19,4 +19,6 @@ Método, do melhor para o pior:
 
 Separe sempre **fala**, **texto na tela** e **descrição visual**, com timestamps. Se não ouviu o áudio, escreva "fala não verificada". Para cada bloco, anote a função (atenção, problema, demonstração, prova, oferta, CTA…).
 
-Devolva **apenas** JSON com: link, marca, duracao, formato, gancho_visual, gancho_falado, texto_fixo, body, estrutura, angulo, mecanismo, prova, cta_falado, cta_copy, destino, copy, nao_transportar, cobertura, nao_consegui.
+Separe também as **alavancas** do anúncio, cada uma no seu campo (não dentro de `estrutura`): `avatar` (quem aparece e como se apresenta), `aterrissagem` (a frase/bloco logo depois do gancho que dá contexto e o sustenta), `ideia_central` (como o anúncio explica o mecanismo — a "historinha") e `fechamento` (CTA, bullets, escassez, garantia). Formato, gancho visual e gancho falado já têm campo.
+
+Devolva **apenas** JSON com: link, marca, duracao, formato, gancho_visual, gancho_falado, texto_fixo, body, estrutura, angulo, mecanismo, prova, cta_falado, cta_copy, destino, copy, nao_transportar, cobertura, avatar, aterrissagem, ideia_central, fechamento, nao_consegui.
