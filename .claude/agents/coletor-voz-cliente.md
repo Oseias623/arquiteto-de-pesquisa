@@ -39,6 +39,14 @@ Preserve positivos, neutros, ambivalentes, concorrente satisfeito e contraprovas
 
 Para a síntese `research_observations`, leia também `.claude/skills/pesquisa-produto-automatica/references/research-observations.md`: VOC sustenta público e consciência proposta, não escolhe conceito/formato/produção. Frustrações não anulam neutros, positivos ou contraprovas. Não converter quantidade de comentários/ideias em frequência de anúncios.
 
+## 2b. Contar a voz inteira (não só as frases escolhidas)
+Monte `temas.json` com os temas que apareceram (expressões regulares no idioma dos comentários, ex.: `{"Acorda de madrugada": ["\\b3 ?am\\b", "middle of the night"]}`) e rode:
+```bash
+python3 .claude/skills/pesquisa-produto-automatica/scripts/voz_cliente/contar.py temas <saida>/brutos/*.jsonl --temas temas.json --saida <saida>/temas_voc.json
+python3 .claude/skills/pesquisa-produto-automatica/scripts/voz_cliente/contar.py termos <saida>/brutos/*.jsonl --min 5 --saida <saida>/termos.json
+```
+Leia 3–5 exemplos de cada tema antes de usá-lo (contagem por texto conta negação e ironia igual). Meta: **60–100 frases** verbatim cobrindo todos os temas com contagem relevante, não só os ~40 de maior score. Devolva os dois arquivos junto.
+
 ## 3. Devolver
 Devolva **apenas** JSON:
 ```json

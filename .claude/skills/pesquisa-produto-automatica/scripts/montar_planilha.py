@@ -50,9 +50,33 @@ Formato do JSON
     "big_ideas":    {"linhas": [{"item": "Lacuna 1", "pista", "evidencia", "compliance", "sua_versao" (amarela: vazio)}]},
     "voz_cliente":  {"linhas": [{"frase", "tema", "fonte", "sobre": "Genérico" | "Marca <marca>"}, {"separador": "--- Coleta ... ---"}]},
     "ia_travou":    {"linhas": [{"fato", "como_resolvido"}]},
-    "fontes":       {"linhas": [{"fonte", "url"}]}
+    "fontes":       {"linhas": [{"fonte", "url"}]},
+    # --- abas novas, opcionais (só existem se a chave vier) ---
+    "comece_aqui":  {"rotas": [{"rota", "quem", "consciencia", "ideia", "tese", "provas", "formato", "destino",
+                                "derruba", "sua_escolha" (amarela: vazio)}],          # até 3; vira a 1ª aba
+                     "assistir": [{"link" | id, "marca", "por_que", "frame", "reparar"}],   # 5 anúncios
+                     "numeros": [{"etapa", "numero", "explicacao"}],                     # de funil_coleta.py
+                     "limites": [{"limite"}]},
+    "publicos":     {"linhas": [{"publico", "situacao", "consciencia", "dores", "desejo", "crencas", "ja_tentou",
+                                 "inimigo", "provas", "n_frases", "serve", "sua_leitura" (amarela)}],
+                     "blocos": [{"titulo": "Sofisticação do mercado", "colunas": [["leitura", "Leitura"], ...],
+                                 "linhas": [...]}]},                     # blocos livres abaixo da tabela
+    "ganchos":      {"linhas": [{"gancho", "link" | id, "marcas_nomes", "n_anuncios", "n_marcas", "dias_max",
+                                 "tipo_copy", "estado_emocional", "publico", "frase_poder", "gancho_visual",
+                                 "sua_variacao" (amarela)}]},           # base: banco_ganchos.py
+    "oferta_destino": {"linhas": [{"marca", "n_anuncios", "tipo", "url", "promessa", "oferta", "preco", "garantia",
+                                   "prova", "lido"}]},
+    "organico":     {"linhas": [{"link", "plataforma", "publicado", "views", "curtidas", "comentarios", "titulo",
+                                 "formato", "gancho", "por_que", "react", "sua_ideia" (amarela)}]},
+    "fora_do_nicho": {"linhas": [{"link", "nicho", "pais", "marca", "dias", "parecido", "transportar",
+                                  "nao_transportar", "cobertura", "sua_ideia" (amarela)}]},
+    "termos":       {"linhas": [{"termo", "origem", "n_comentarios", "n_anuncios", "trends", "exemplo", "observacao",
+                                 "sua_escolha" (amarela)}]},             # base: voz_cliente/contar.py termos
+    "dados_conta":  {"linhas": [{"criativo", "link", "status", "gasto", "impressoes", "hook_rate", "hold_rate", "ctr",
+                                 "cpc", "cpa", "roas", "leitura" (amarela)}]}
   }
 }
+Transcrições aceita também "avatar", "aterrissagem", "ideia_central", "fechamento" (colunas V–Y, só se vierem).
 Em qualquer aba também valem:
   "titulo" / "legenda"  -> sobrescrevem as linhas 1 e 2 (há textos padrão do gabarito);
   "celulas": {"E2": "texto", "X9": {"formula": "=..."}} -> células avulsas (texto nunca vira fórmula;
@@ -360,11 +384,16 @@ def aba_transcricoes(wb, spec, aba):
            "Estrutura (tempo → bloco → função)", "Ângulo", "Mecanismo", "Prova", "CTA falado",
            "CTA da copy / botão", "Destino", "Copy do anúncio", f"O que modelar para {spec['_prod_art']}",
            "Não transportar", "Cobertura"]
-    cabecalho(ws, 4, 1, cab)
     chaves = ["link", "marca", "video_drive", "duracao", "formato", "gancho_visual", "gancho_falado", "texto_tela",
               "body", "estrutura", "angulo", "mecanismo", "prova", "cta_falado", "cta_copy", "destino", "copy",
               "modelar", "nao_transportar", "cobertura"]
-    for i, ln in enumerate(normalizar(aba.get("linhas", []), chaves), 1):
+    linhas = normalizar(aba.get("linhas", []), chaves)
+    # Alavancas (V em diante): só quando vierem no JSON, para não mexer no gabarito antigo.
+    if any(any(ln.get(k) for k, _ in ALAVANCAS) for ln in linhas):
+        cab += [c for _, c in ALAVANCAS]
+        chaves += [k for k, _ in ALAVANCAS]
+    cabecalho(ws, 4, 1, cab)
+    for i, ln in enumerate(linhas, 1):
         r = 4 + i
         texto(ws, f"A{r}", ln.get("#", i))
         texto(ws, f"B{r}", link_da(ln, "Transcrições", i))
@@ -587,6 +616,227 @@ def aba_fontes(wb, spec, aba):
     celulas_avulsas(ws, aba)
 
 
+# --------------------------------------------------------------------------- abas novas (opcionais)
+# Só são criadas quando a chave vem no JSON. "0 - Comece aqui" entra antes de tudo; as demais depois de
+# Fontes. A ordem relativa das 10 abas legadas não muda.
+CONSCIENCIA = ["Inconsciente", "Consciente do problema", "Consciente da solução", "Consciente do produto",
+               "Mais consciente", "n/v"]
+TIPO_DESTINO = ["Página do produto", "Advertorial", "Quiz", "Listicle", "VSL", "Loja / coleção", "Amazon",
+                "Outro", "n/v"]
+TIPO_COPY = ["Pergunta", "Afirmação chocante", "Confissão / história", "Lista / número", "Ordem / alerta",
+             "Chamada de público", "Novidade / descoberta", "Prova / resultado", "Inimigo / culpado", "Outro"]
+ESTADO_EMOCIONAL = ["Frustração", "Medo", "Vergonha", "Cansaço", "Curiosidade", "Esperança", "Raiva", "Alívio",
+                    "Identificação", "Outro"]
+
+# Cada coluna: (chave, cabeçalho, largura, opções) — opções: None, "amarela", "link" ou lista de dropdown.
+EXTRAS = {
+    "publicos": dict(
+        nome="Públicos e consciência",
+        titulo="Quem pode comprar {prod}: um público por linha, com o nível de consciência, o desejo, as crenças "
+               "e o que já tentou. Cada linha se apoia em frases reais (coluna Frases de prova).",
+        legenda="Consciência é uma leitura proposta pela pesquisa, não decisão. Desejo = a dor dita do lado bom. "
+                + LEGENDA,
+        colunas=[("publico", "Público", 27.6, None), ("situacao", "Momento / situação", 30.1, None),
+                 ("consciencia", "Nível de consciência (proposto)", 21.4, CONSCIENCIA),
+                 ("dores", "Dores (nas palavras dele)", 30.1, None),
+                 ("desejo", "Desejo (a dor invertida)", 30.1, None), ("crencas", "Crenças", 30.1, None),
+                 ("ja_tentou", "O que já tentou", 30.1, None), ("inimigo", "Inimigo comum (culpado)", 27.6, None),
+                 ("provas", "Frases de prova (links)", 47.6, None),
+                 ("n_frases", "Frases que sustentam", 12, None),
+                 ("serve", "Serve para {prod}?", 21.4, SERVE),
+                 ("sua_leitura", "Sua leitura", 30.1, "amarela")]),
+    "ganchos": dict(
+        nome="Banco de ganchos",
+        titulo="Banco de ganchos do nicho: primeiras frases reais dos anúncios coletados, agrupadas por texto e "
+               "classificadas para virar variação. Ordem: mais marcas → mais anúncios → mais dias.",
+        legenda="Anúncios e marcas contam o mesmo gancho em IDs diferentes; repetição é sinal para investigar, "
+                "não prova de resultado. Gancho visual só quando o frame foi visto; senão n/v. " + LEGENDA,
+        colunas=[("#", "#", 5.1, None), ("gancho", "Gancho (verbatim)", 47.6, None), ("link", "Exemplo (link)", 27.6, "link"),
+                 ("marcas_nomes", "Marca(s)", 27.6, None), ("n_anuncios", "Anúncios com este gancho", 12, None),
+                 ("n_marcas", "Marcas", 9, None), ("dias_max", "Dias (máximo)", 10, None),
+                 ("tipo_copy", "Tipo de copy", 21.4, TIPO_COPY),
+                 ("estado_emocional", "Estado emocional", 18, ESTADO_EMOCIONAL),
+                 ("publico", "Público que chama", 21.4, None), ("frase_poder", "Frase de poder", 27.6, None),
+                 ("gancho_visual", "Gancho visual 0–3 s (n/v se não visto)", 30.1, None),
+                 ("sua_variacao", "Sua variação", 30.1, "amarela")],
+        contadores=[("tipo_copy", "Tipo de copy"), ("estado_emocional", "Estado emocional")]),
+    "oferta_destino": dict(
+        nome="Oferta e destino",
+        titulo="Para onde cada marca manda o clique e o que promete lá: tipo de página, promessa, oferta, preço e "
+               "garantia. Primeira linha = {prod}.",
+        legenda="Promessa = texto da página, entre aspas, com link. Página não lida = n/v e o motivo em IA e o que "
+                "travou. " + LEGENDA,
+        colunas=[("marca", "Marca", 21.4, None), ("n_anuncios", "Anúncios que levam aqui", 12, None),
+                 ("tipo", "Tipo de destino", 18, TIPO_DESTINO), ("url", "Página (link)", 30.1, "link"),
+                 ("promessa", "Promessa principal (verbatim)", 47.6, None), ("oferta", "Oferta", 27.6, None),
+                 ("preco", "Preço", 13.9, None), ("garantia", "Garantia", 21.4, None),
+                 ("prova", "Prova na página", 30.1, None), ("lido", "Como foi lido (data, navegador)", 27.6, None)]),
+    "organico": dict(
+        nome="Orgânico do nicho",
+        titulo="Vídeos orgânicos do nicho com mais visualizações (TikTok, YouTube, Reels): título, formato e gancho "
+               "de cada um, para virar formato, gancho ou react no anúncio.",
+        legenda="Visualização não é venda. Formato e gancho visual só quando o vídeo foi visto. " + LEGENDA,
+        colunas=[("#", "#", 5.1, None), ("link", "Vídeo (link)", 30.1, "link"), ("plataforma", "Plataforma", 12, None),
+                 ("publicado", "Publicado", 12, None), ("views", "Visualizações", 13.9, None),
+                 ("curtidas", "Curtidas", 12, None), ("comentarios", "Comentários", 12, None),
+                 ("titulo", "Título / legenda", 47.6, None), ("formato", "Formato (visto?)", 27.6, None),
+                 ("gancho", "Gancho (0–3 s)", 30.1, None),
+                 ("por_que", "Por que pode ter viralizado (hipótese)", 30.1, None),
+                 ("react", "Dá react ou modelagem?", 21.4, SERVE), ("sua_ideia", "Sua ideia", 30.1, "amarela")]),
+    "fora_do_nicho": dict(
+        nome="Fora do nicho e países",
+        titulo="Anúncios de OUTROS nichos e países com público, mecanismo ou promessa parecidos: formatos, provas e "
+               "ganchos que podem ser transportados. Não entram nas contagens do nicho.",
+        legenda="Amostra separada (fora do nicho). Diga o que transportar e o que não transportar. " + LEGENDA,
+        colunas=[("#", "#", 5.1, None), ("link", "Link", 27.6, "link"), ("nicho", "Nicho", 21.4, None),
+                 ("pais", "País", 9, None), ("marca", "Marca", 21.4, None), ("dias", "Dias desde o início", 10, None),
+                 ("parecido", "O que tem de parecido", 30.1, None),
+                 ("transportar", "O que dá para transportar (formato, prova, gancho, oferta)", 30.1, None),
+                 ("nao_transportar", "Não transportar", 30.1, None), ("cobertura", "Como foi visto", 21.4, None),
+                 ("sua_ideia", "Sua ideia", 30.1, "amarela")]),
+    "termos": dict(
+        nome="Termos do nicho",
+        titulo="Termos e apelidos que o público e o mercado usam (candidatos a nome chiclete), com quantos "
+               "comentários e anúncios usam cada um e a leitura do Google Trends.",
+        legenda="Contagem por texto (pista, não sentimento). Trends mostra interesse relativo, não volume. " + LEGENDA,
+        colunas=[("termo", "Termo", 27.6, None), ("origem", "Origem", 18, None),
+                 ("n_comentarios", "Comentários que usam", 12, None), ("n_anuncios", "Anúncios que usam", 12, None),
+                 ("trends", "Google Trends (leitura)", 30.1, None), ("exemplo", "Exemplo (link)", 30.1, "link"),
+                 ("observacao", "Observação", 30.1, None), ("sua_escolha", "Serve como nome?", 21.4, "amarela")]),
+    "dados_conta": dict(
+        nome="Dados da conta",
+        titulo="Criativos já rodados na conta de {prod}: melhores e piores, com as métricas. Preencha quando houver "
+               "conta; a pesquisa usa isso para não repetir o que já falhou.",
+        legenda="Dados exportados do Gerenciador; nada aqui é estimado. " + LEGENDA,
+        colunas=[("criativo", "Criativo", 30.1, None), ("link", "Link", 27.6, "link"), ("status", "Status", 12, None),
+                 ("gasto", "Gasto", 12, None), ("impressoes", "Impressões", 13.9, None),
+                 ("hook_rate", "Hook rate (3 s / impressões)", 13.9, None), ("hold_rate", "Hold rate", 12, None),
+                 ("ctr", "CTR", 9, None), ("cpc", "CPC", 9, None), ("cpa", "CPA", 9, None), ("roas", "ROAS", 9, None),
+                 ("leitura", "Melhor / pior e por quê", 30.1, "amarela")]),
+}
+ORDEM_EXTRAS = ["publicos", "ganchos", "oferta_destino", "organico", "fora_do_nicho", "termos", "dados_conta"]
+ALAVANCAS = [("avatar", "Avatar / quem aparece"), ("aterrissagem", "Frase de aterrissagem (logo após o gancho)"),
+             ("ideia_central", "Ideia central (como explica o mecanismo)"),
+             ("fechamento", "Fechamento (CTA, bullets, escassez)")]
+
+
+def tabela(ws, linha, colunas, linhas, spec):
+    """Cabeçalho azul + linhas a partir de `linha`. Devolve a próxima linha livre."""
+    cabecalho(ws, linha, 1, [c[1].format(prod=spec["_prod_art"]) for c in colunas])
+    chaves = [c[0] for c in colunas]
+    for i, ln in enumerate(normalizar(linhas, chaves), 1):
+        r = linha + i
+        for j, (k, _, _, op) in enumerate(colunas, 1):
+            ref = f"{ws.cell(row=r, column=j).column_letter}{r}"
+            v = ln.get(k, i if k == "#" else None)
+            if k == "link" and v in (None, "") and ln.get("id") not in (None, ""):
+                v = ln["id"]
+            if op == "link" and v not in (None, "") and str(v).isdigit():
+                v = link_meta(v)
+            if isinstance(v, list):
+                v = "\n".join(str(x) for x in v)
+            texto(ws, ref, v, fill=F_AMARELO if op == "amarela" else None)
+    return linha + len(linhas) + 1
+
+
+def aba_extra(wb, spec, chave, aba):
+    d = EXTRAS[chave]
+    ws = wb.create_sheet(d["nome"])
+    titulo(ws, aba, d["titulo"].format(prod=spec["_prod_art"]), d["legenda"])
+    linhas = aba.get("linhas", [])
+    norm = normalizar(linhas, [c[0] for c in d["colunas"]])
+    tabela(ws, 4, d["colunas"], norm, spec)
+    for j, (k, _, w, op) in enumerate(d["colunas"], 1):
+        col = ws.cell(row=4, column=j).column_letter
+        ws.column_dimensions[col].width = w
+        if isinstance(op, list):
+            dropdown(ws, col, list(dict.fromkeys(op + [ln[k] for ln in norm if ln.get(k)])))
+        if op == "amarela":
+            for r in range(5, 5 + max(len(linhas), 1)):
+                ws[f"{col}{r}"].fill = F_AMARELO
+    # Contadores à direita (uma coluna vazia de folga), como na aba A.
+    if d.get("contadores") and linhas:
+        n = len(d["colunas"])
+        c0 = ws.cell(row=1, column=n + 2).column_letter
+        c1 = ws.cell(row=1, column=n + 3).column_letter
+        c2 = ws.cell(row=1, column=n + 4).column_letter
+        texto(ws, f"{c0}1", "Contagem dos ganchos classificados", fonte=FONTE_NEG, al=None)
+        r = 4
+        chaves = [c[0] for c in d["colunas"]]
+        for k, rot in d["contadores"]:
+            idx = chaves.index(k) + 1
+            col_dados = ws.cell(row=4, column=idx).column_letter
+            opcoes = next(c[3] for c in d["colunas"] if c[0] == k)
+            total = f"COUNTA(${col_dados}$5:${col_dados}${FIM})"
+            cabecalho(ws, r, n + 2, [rot, "Ganchos", "% dos classificados"], wrap=False)
+            for m, op in enumerate(opcoes, 1):
+                texto(ws, f"{c0}{r + m}", op, al=None)
+                formula(ws, f"{c1}{r + m}", f"=COUNTIF(${col_dados}$5:${col_dados}${FIM},{c0}{r + m})", al=None)
+                formula(ws, f"{c2}{r + m}", f"=IF({total}=0,0,{c1}{r + m}/{total})", nf="0%", al=None)
+            r += len(opcoes) + 2
+        larguras(ws, {c0: 27.6, c1: 10, c2: 13.9})
+    # Blocos extras abaixo da tabela (ex.: sofisticação e temas da VOC na aba Públicos).
+    r = 4 + len(linhas) + 2
+    for bloco in aba.get("blocos", []):
+        texto(ws, f"A{r}", bloco["titulo"], fonte=FONTE_NEG, al=None)
+        cols = [(k, c, None, "link" if k in ("link", "exemplos") else None) for k, c in bloco["colunas"]]
+        r = tabela(ws, r + 1, cols, bloco.get("linhas", []), spec) + 1
+    ws.freeze_panes = "A5"
+    celulas_avulsas(ws, aba)
+
+
+COMECE_ROTAS = [("rota", "Rota", 9, None), ("quem", "Para quem (público)", 27.6, None),
+                ("consciencia", "Consciência (proposta)", 18, None), ("ideia", "Ideia", 30.1, None),
+                ("tese", "Tese (por que pode funcionar)", 47.6, None), ("provas", "Provas (links)", 47.6, None),
+                ("formato", "Formato sugerido (hipótese)", 27.6, None), ("destino", "Destino sugerido", 21.4, None),
+                ("derruba", "O que pode derrubar", 30.1, None), ("sua_escolha", "Sua escolha", 21.4, "amarela")]
+COMECE_ASSISTIR = [("#", "#", None, None), ("link", "Anúncio (link)", None, "link"), ("marca", "Marca", None, None),
+                   ("por_que", "Por que ver primeiro", None, None), ("frame", "Frame do gancho (link)", None, "link"),
+                   ("reparar", "O que reparar", None, None)]
+COMECE_NUMEROS = [("etapa", "Etapa", None, None), ("numero", "Número", None, None),
+                  ("explicacao", "O que significa", None, None)]
+
+
+def aba_comece(wb, spec, aba):
+    ws = wb.create_sheet("0 - Comece aqui", 0)
+    titulo(ws, aba, f"Comece aqui: 3 rotas para testar com {spec['_prod_art']}, os anúncios para assistir primeiro "
+                    "e os números da coleta. Tudo aqui é sugestão com prova; a escolha é sua.",
+           "Rota = para quem + ideia + tese. Formato e destino são hipóteses, não decisão. " + LEGENDA)
+    r = tabela(ws, 4, COMECE_ROTAS, aba.get("rotas", []), spec)
+    for r_ in range(5, 5 + max(len(aba.get("rotas", [])), 1)):
+        ws[f"J{r_}"].fill = F_AMARELO
+    for chave, rot, cols in (("assistir", "Assista primeiro (nesta ordem)", COMECE_ASSISTIR),
+                             ("numeros", "Números da coleta (de onde vem cada número)", COMECE_NUMEROS),
+                             ("limites", "Antes de usar", [("limite", "Limite", None, None)])):
+        if aba.get(chave):
+            texto(ws, f"A{r + 1}", rot, fonte=FONTE_NEG, al=None)
+            r = tabela(ws, r + 2, cols, aba[chave], spec)
+    if len(aba.get("rotas", [])) > 3:
+        avisos.append("0 - Comece aqui: mais de 3 rotas; o padrão é 3")
+    larguras(ws, {ws.cell(row=4, column=j).column_letter: c[2] for j, c in enumerate(COMECE_ROTAS, 1)})
+    ws.freeze_panes = "A5"
+    celulas_avulsas(ws, aba)
+
+
+JARGAO = re.compile(r"\bgates?\b|\bVC\d+\b|\bEV-?\d+\b|\bT-[A-Za-z]+-\d+\b|\bC\d/C\d\b|"
+                    r"\b(?:research_observations|hypotheses|author_decisions|concept_id|claim_id|evidence_id|"
+                    r"pattern_id|unique_ad_id|n/N)\b", re.I)
+
+
+def verificar_jargao(wb):
+    """Avisa código de máquina nas partes que um humano lê (para antes dos blocos de auditoria)."""
+    for ws in wb.worksheets:
+        for row in ws.iter_rows():
+            if isinstance(row[0].value, str) and row[0].value.startswith("Breakthrough 2.0 — "):
+                break
+            for c in row:
+                if isinstance(c.value, str) and not c.value.startswith("=") and not URL_RE.match(c.value):
+                    m = JARGAO.search(c.value)
+                    if m:
+                        avisos.append(f"{ws.title}!{c.coordinate}: jargão de máquina '{m.group(0)}' — "
+                                      "troque por frase que um humano entende")
+
+
 ABAS = [("produto", aba_produto), ("referencias", aba_referencias), ("transcricoes", aba_transcricoes),
         ("candidatos", aba_candidatos), ("amostra", aba_amostra), ("padroes", aba_padroes),
         ("big_ideas", aba_big_ideas), ("voz_cliente", aba_voz), ("ia_travou", aba_ia), ("fontes", aba_fontes)]
@@ -687,9 +937,15 @@ def montar(spec, saida, base=None):
     for chave, fn in ABAS:
         nomes = AMOSTRA_SINONIMOS if chave == "amostra" else [chave]
         fn(wb, spec, next((abas[n] for n in nomes if n in abas), {}))
+    for chave in ORDEM_EXTRAS:
+        if chave in abas:
+            aba_extra(wb, spec, chave, abas[chave])
+    if "comece_aqui" in abas:
+        aba_comece(wb, spec, abas["comece_aqui"])
     if "breakthrough" in spec:
         aplicar_breakthrough(wb, spec)
     verificar_palavras(wb)
+    verificar_jargao(wb)
     wb.save(saida)
     return wb
 

@@ -162,7 +162,41 @@ Antigo `Amostra 3 marcas` (3 marcas por volume de anúncios). O script aceita a 
 - Linha 4: **A** `Fonte` · **B** `URL`. Busca na Biblioteca = URL da busca/página com filtros; conector sem URL = `Conector Meta no Claude (sem URL)`.
 - Larguras: A 52,6 · B 65,1. Freeze A5.
 
-## Abas extras (opcionais, depois das legadas)
+## Abas novas da pesquisa (geradas pelo script quando a chave vem no JSON)
+A ordem relativa das dez legadas não muda: `0 - Comece aqui` entra **antes** de *Produto*; as demais **depois** de *Fontes*, nesta ordem. Formato geral igual (título A1, legenda A2, cabeçalho azul na linha 4, freeze A5, amarelas = autor). Chaves do JSON no topo de `scripts/montar_planilha.py`.
+
+### `0 - Comece aqui` (chave `comece_aqui`)
+Ponte direta para o brief, escrita para um humano ler de primeira (sem códigos internos).
+- **Rotas (linha 4, até 3):** `Rota` · `Para quem (público)` · `Consciência (proposta)` · `Ideia` · `Tese (por que pode funcionar)` · `Provas (links)` · `Formato sugerido (hipótese)` · `Destino sugerido` · `O que pode derrubar` · `Sua escolha` (**AMARELA, vazia**). Rota = quem + ideia + tese; cada tese cita a prova (frase de cliente, anúncio, lacuna contada: "0 de 19 anúncios da marca falam de acordar às 3h"). São `hypotheses` (sugestões), não `author_decisions`.
+- **Assista primeiro (5 anúncios, nesta ordem):** `#` · `Anúncio (link)` · `Marca` · `Por que ver primeiro` · `Frame do gancho (link)` · `O que reparar`.
+- **Números da coleta:** `Etapa` · `Número` · `O que significa` — copiados de `funil.json` (`linhas_comece_aqui`).
+- **Antes de usar:** limites que mudam a leitura (página do produto não lida, país único, cobertura visual).
+
+### `Públicos e consciência` (chave `publicos`)
+`Público` · `Momento / situação` · `Nível de consciência (proposto)` (lista: Inconsciente … Mais consciente, n/v) · `Dores (nas palavras dele)` · `Desejo (a dor invertida)` · `Crenças` · `O que já tentou` · `Inimigo comum (culpado)` · `Frases de prova (links)` · `Frases que sustentam` · `Serve para [produto]?` · `Sua leitura` (**AMARELA**). Abaixo, `blocos` livres: **Sofisticação do mercado** (leitura + evidência: o que todo mundo já promete, ex.: "todos brigam por mecanismo — a forma do magnésio, 'sem melatonina'") e **Temas da voz do cliente (contagem)** (de `contar.py temas`: tema, comentários, % do total, fontes, exemplos).
+
+### `Banco de ganchos` (chave `ganchos`)
+`#` · `Gancho (verbatim)` · `Exemplo (link)` · `Marca(s)` · `Anúncios com este gancho` · `Marcas` · `Dias (máximo)` · `Tipo de copy` (lista) · `Estado emocional` (lista) · `Público que chama` · `Frase de poder` · `Gancho visual 0–3 s (n/v se não visto)` · `Sua variação` (**AMARELA**). Base: `banco_ganchos.py`; 30–50 classificados. Contadores de tipo de copy e estado emocional à direita.
+
+### `Oferta e destino` (chave `oferta_destino`)
+`Marca` · `Anúncios que levam aqui` · `Tipo de destino` (Página do produto, Advertorial, Quiz, Listicle, VSL, Loja / coleção, Amazon, Outro, n/v) · `Página (link)` · `Promessa principal (verbatim)` · `Oferta` · `Preço` · `Garantia` · `Prova na página` · `Como foi lido`. 1ª linha = o produto pesquisado.
+
+### `Orgânico do nicho` (chave `organico`)
+`#` · `Vídeo (link)` · `Plataforma` · `Publicado` · `Visualizações` · `Curtidas` · `Comentários` · `Título / legenda` · `Formato (visto?)` · `Gancho (0–3 s)` · `Por que pode ter viralizado (hipótese)` · `Dá react ou modelagem?` · `Sua ideia` (**AMARELA**). 15–25 vídeos, ordenados por visualizações.
+
+### `Fora do nicho e países` (chave `fora_do_nicho`)
+`#` · `Link` · `Nicho` · `País` · `Marca` · `Dias desde o início` · `O que tem de parecido` · `O que dá para transportar` · `Não transportar` · `Como foi visto` · `Sua ideia` (**AMARELA**). Amostra `cross_niche`: fora de todas as contagens do nicho.
+
+### `Termos do nicho` (chave `termos`)
+`Termo` · `Origem` · `Comentários que usam` · `Anúncios que usam` · `Google Trends (leitura)` · `Exemplo (link)` · `Observação` · `Serve como nome?` (**AMARELA**).
+
+### `Dados da conta` (chave `dados_conta`, só quando há conta)
+`Criativo` · `Link` · `Status` · `Gasto` · `Impressões` · `Hook rate (3 s / impressões)` · `Hold rate` · `CTR` · `CPC` · `CPA` · `ROAS` · `Melhor / pior e por quê` (**AMARELA**). Só dado exportado, nada estimado.
+
+### Colunas novas em `Transcrições` (V–Y, só quando vierem)
+`Avatar / quem aparece` · `Frase de aterrissagem (logo após o gancho)` · `Ideia central (como explica o mecanismo)` · `Fechamento (CTA, bullets, escassez)`. As colunas A–U não mudam.
+
+## Abas extras manuais (opcionais, depois das novas)
 Não substituem as dez abas; vêm depois de `Fontes` e nunca mudam a ordem das legadas.
 - `Google — criativos` (Passo 3b): 1 linha por criativo lido. Colunas: ID do criativo (CR…) · Link · Formato · Primeira/última exibição · Headline · Long headline · Descrição · Destino · Tipo de destino · ID do vídeo no YouTube · Duração · Produto · Oferta · Prova · Relação com a Meta (igual/adaptação/diferente/n/v + ID Meta) · Vídeo no Drive · Frame no Drive · Observação.
 - `Google — filtros`: cada filtro tentado (país, período, formato) e a contagem que a Central mostrou.

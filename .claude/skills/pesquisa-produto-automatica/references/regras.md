@@ -12,3 +12,5 @@
 10. Estimativas de gasto de extensões/ferramentas de terceiros não são dado.
 11. Datas e dias: calcular por código/fórmula.
 12. Devolver sempre no formato pedido (JSON) + lista "nao_consegui" com o que travou e por quê.
+13. **Linguagem humana** em tudo que vai para a planilha ou o chat: nada de "gate", "C1/C3", "VC13", "T-Marca-05", nomes de campo ou siglas internas. Escreva a frase que o código resume ("promessa bloqueada até a marca mandar o estudo"). IDs e códigos ficam só no JSON e nos blocos de auditoria.
+14. **Um número, uma fonte.** Quantidades da coleta vêm de `funil.json`; se usar outro recorte, diga qual na mesma frase. Quando uma marca tem mais de 30% da amostra, diga primeiro em quantas **marcas** o padrão aparece e depois em quantos anúncios.
