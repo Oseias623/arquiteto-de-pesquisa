@@ -109,7 +109,7 @@ Nenhum login fica salvo no repositório. Cada um fica no navegador ou na ferrame
 
    Sem o gcloud, a planilha sai como `.xlsx` em `pesquisas/<produto>/` e você sobe à mão.
 
-3. **Reddit por API (opcional).** Se tiver um app do Reddit, copie `.env.example` para `.env` e preencha. O `.env` nunca vai para o Git. Sem ele, o Reddit é lido pelo navegador logado.
+3. **Reddit por API (opcional, recomendado).** Com um app do Reddit, a coleta sai por script, sem navegador e sem login. Veja o passo a passo em [Criar o app do Reddit](#criar-o-app-do-reddit-api). Sem ele, o Reddit é lido pelo navegador logado.
 
 ### 4. Ligar no seu agente
 - **Claude Code:** já funciona. A skill fica em `.claude/skills/pesquisa-produto-automatica/` e os subagentes em `.claude/agents/`. Para o navegador:
@@ -171,6 +171,63 @@ scripts/verificar_ambiente.sh         confere ferramentas e logins
 scripts/instalar_vps.sh               instala tudo numa VPS Ubuntu e liga a skill no Hermes
 scripts/sincronizar.sh                modo híbrido: envia/recebe a pasta da pesquisa Mac ⇄ VPS por SSH
 ```
+
+## Problemas comuns
+
+### Reddit não abre ou não coleta
+
+O Reddit tem dois caminhos: **API** (script, mais estável) ou **navegador logado**. Se um não funcionar, use o outro. Antes de tudo, anote a **mensagem exata** que aparece e **onde** você está rodando (Overclock no seu computador, VPS ou outro CLI).
+
+| Sintoma | Causa provável | Como resolver |
+|---|---|---|
+| "Este navegador ou app pode não ser seguro" ao entrar com Google | O Google bloqueia login dentro de navegador embutido | No celular ou no Chrome normal: Reddit → Configurações → Conta → criar senha. Depois entre no navegador do agente com **usuário e senha** |
+| "You've been blocked by network security" ou "whoa there, pardner" | Você não está logado **no navegador do agente** (estar logado no seu Chrome não conta) | Abra reddit.com no navegador do Overclock (ou na janela do Playwright) e faça login lá |
+| Bloqueio mesmo logado | VPN, rede de empresa ou VPS: o Reddit bloqueia IP de servidor e muitas VPNs | Desligue a VPN e use a internet de casa. Na VPS, use a API (abaixo) ou o modo híbrido (Reddit coletado no Mac) |
+| "Too many requests" ou página vazia | Muitas leituras seguidas | Espere alguns minutos e siga com pausas. Busque dentro do subreddit, não na busca geral |
+| A etapa do Reddit nem roda | Codex ou Gemini sem navegador configurado | Configure o Playwright MCP (passo 4) ou use a API |
+| "Reddit OAuth falhou na autenticação: HTTP Error 401" | ID ou segredo errados, ou com espaço sobrando no `.env` | Copie de novo os dois valores do app (passo 6 abaixo) |
+| "Reddit OAuth: sem REDDIT_CLIENT_ID/REDDIT_CLIENT_SECRET" | O `.env` não existe, está fora da raiz do projeto ou está vazio | Crie o `.env` na raiz do repositório (passo 5 abaixo) |
+
+### Criar o app do Reddit (API)
+
+Com o app criado, o script busca posts e comentários sozinho. Não precisa de navegador e não precisa de login durante a pesquisa. A coleta é só de leitura.
+
+1. Entre no Reddit com a sua conta, no seu navegador normal. A conta precisa ter **e-mail verificado**.
+2. Abra <https://www.reddit.com/prefs/apps>.
+3. Desça até o fim da página e clique em **"are you a developer? create an app..."** (ou **"create another app..."**, se já tiver algum).
+4. Preencha:
+   - **name:** `pesquisa-voz-cliente` (qualquer nome serve);
+   - tipo: marque **script**;
+   - **description:** pode ficar em branco;
+   - **about url:** em branco;
+   - **redirect uri:** `http://localhost:8080` (é obrigatório, mas não é usado).
+
+   Clique em **create app**. Se o Reddit pedir para aceitar a política de uso da API, aceite.
+5. Na pasta do repositório, crie o `.env` a partir do modelo:
+   ```sh
+   cp .env.example .env
+   ```
+6. Copie os dois valores do app que apareceu na página:
+   - **client ID:** o código curto logo abaixo de *"personal use script"*, embaixo do nome do app;
+   - **secret:** o código ao lado de *"secret"*.
+
+   Cole no `.env`, sem aspas e sem espaços (troque `abc` e `xyz` pelos seus códigos):
+   ```sh
+   REDDIT_CLIENT_ID=abc
+   REDDIT_CLIENT_SECRET=xyz
+   ```
+   O `.env` **nunca** vai para o Git (está no `.gitignore` e o pre-commit barra segredos). Não mande esses códigos em grupo, print ou chat.
+7. Teste:
+   ```sh
+   python3 .claude/skills/pesquisa-produto-automatica/scripts/voz_cliente/reddit.py \
+     --backend oauth --termos 'dark spots' --subreddits 'SkincareAddiction' \
+     --posts 2 --comentarios 10 --saida /tmp/teste_reddit.jsonl
+   ```
+   Deu certo se a resposta mostrar `"backends_usados": ["oauth"]` e `n_comentarios` maior que zero. Se aparecer erro, veja a tabela acima.
+
+Pronto: nas próximas pesquisas, o agente usa a API automaticamente. O navegador continua como plano B.
+
+**Se a criação do app for recusada** (por exemplo, com "Max clients have been reached" ou um pedido de aprovação do Reddit), use o Reddit pelo navegador logado. A pesquisa funciona do mesmo jeito.
 
 ## Atualizações
 Toda melhoria na skill vira um commit neste repositório. Para trazer as mudanças em outra máquina, rode `git pull`.
