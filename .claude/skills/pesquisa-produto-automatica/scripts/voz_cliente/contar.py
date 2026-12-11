@@ -35,7 +35,8 @@ def ler(caminhos):
                 except ValueError:
                     continue
                 t = (r.get("texto") or "").strip()
-                k = r.get("permalink") or r.get("id") or t
+                # id do comentário primeiro: no TikTok o permalink é o link do vídeo, igual para todos.
+                k = (r.get("fonte"), r.get("id")) if r.get("id") else (r.get("permalink") or t)
                 if t and k not in vistos:
                     vistos.add(k)
                     yield r
