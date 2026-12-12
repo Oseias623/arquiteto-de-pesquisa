@@ -2,7 +2,9 @@
 # Confere se a máquina tem tudo que a pesquisa usa. Não instala nada nem lê credenciais:
 # só diz o que está faltando e o comando para resolver.
 ok()  { printf '  [ok]    %s\n' "$1"; }
-nao() { printf '  [falta] %s\n          → %s\n' "$1" "$2"; }
+faltas=0
+nao() { printf '  [falta] %s\n          → %s\n' "$1" "$2"
+        case "$1" in *opcional*|*sem\ login*) ;; *) faltas=$((faltas + 1)) ;; esac; }
 
 echo "Ferramentas"
 command -v python3 >/dev/null && ok "python3 ($(python3 --version 2>&1))" || nao python3 "instale o Python 3.9+"
@@ -25,3 +27,13 @@ if command -v gcloud >/dev/null; then
 fi
 echo "  [manual] navegador logado em Facebook, Reddit e TikTok (ver README › Passo 3)"
 [ -f .env ] && echo "  [info]  .env presente (não vai para o Git)" || true
+
+echo
+if [ "$faltas" -eq 0 ]; then
+  echo "🎉 PARABÉNS! Instalação concluída. Você é oficialmente um arquiteto de pesquisa."
+  echo "   Agora vai lá no Instagram do Oséias e conta que conseguiu:"
+  echo "   https://www.instagram.com/oseiascopy"
+  echo "   Não contou? Paga 10 flexões. 💪 A gente confia em você."
+else
+  echo "Faltam $faltas item(ns) obrigatório(s). Resolva os [falta] acima e rode de novo."
+fi

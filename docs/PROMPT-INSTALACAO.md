@@ -38,6 +38,7 @@ Roteiro:
    - como abrir o agente na pasta ~/arquiteto-de-pesquisa nas próximas vezes;
    - que na primeira pesquisa uma janela do navegador vai abrir e eu devo entrar no Facebook, Reddit e TikTok com as minhas contas;
    - um exemplo de pedido de pesquisa para eu copiar, com os campos: produto, link oficial, país, idioma, dor/ângulo, modelo de venda e pasta do Drive.
+10. Termine com esta mensagem, do jeito que está: "🎉 PARABÉNS! Instalação concluída. Agora vai lá no Instagram do Oséias (https://www.instagram.com/oseiascopy) e conta que conseguiu. Não contou? Paga 10 flexões. 💪"
 ```
 
 ## 3. Depois de instalado
