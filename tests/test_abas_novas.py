@@ -11,6 +11,7 @@ sys.path.insert(0, RAIZ)
 sys.path.insert(0, os.path.join(RAIZ, "voz_cliente"))
 
 import banco_ganchos  # noqa: E402
+import ganchos_falados  # noqa: E402
 import contar  # noqa: E402
 import funil_coleta  # noqa: E402
 import montar_planilha  # noqa: E402
@@ -58,6 +59,33 @@ class TestGanchos(unittest.TestCase):
         self.assertEqual(g["n_criativos"], "3+ (sem capa: 1)")
 
 
+class TestGanchosFalados(unittest.TestCase):
+    META = {"anuncios": [
+        {"id": "200000000000001", "pagina": "Hiya", "inicio": "2026-10-01", "formato": "vídeo", "midia": "a.jpg",
+         "texto": "If your kids' bedtime routine needs help, this is it."},
+        {"id": "200000000000002", "pagina": "Hiya", "inicio": "2026-11-01", "formato": "vídeo", "midia": "b.jpg",
+         "texto": "If your kids' bedtime routine needs help, this is it."},
+        {"id": "200000000000003", "pagina": "Hiya", "inicio": "2026-11-01", "formato": "vídeo", "midia": "a.jpg",
+         "texto": "If your kids' bedtime routine needs help, this is it."},
+        {"id": "200000000000004", "pagina": "Outra", "inicio": "2026-11-01", "formato": "imagem", "midia": "c.jpg",
+         "texto": "Static ad."},
+    ]}
+
+    def test_escolhe_um_video_por_criativo(self):
+        esc, criativo = ganchos_falados.escolher(self.META, HOJE, 60, 3)
+        self.assertEqual([a["id"] for a in esc], ["200000000000001", "200000000000002"])
+
+    def test_mesma_legenda_falas_diferentes_viram_dois_ganchos(self):
+        esc, criativo = ganchos_falados.escolher(self.META, HOJE, 60, 3)
+        ouvidos = [(esc[0], "If you give your child magnesium before bed"), (esc[1], "")]
+        linhas = ganchos_falados.banco(self.META, HOJE, ouvidos, criativo)
+        self.assertEqual(len(linhas), 2)
+        self.assertEqual(linhas[0]["gancho"], "“If you give your child magnesium before bed”")
+        self.assertEqual((linhas[0]["n_anuncios"], linhas[0]["n_criativos"]), (2, 1))  # IDs 1 e 3 = mesmo vídeo
+        self.assertEqual(linhas[1]["gancho"], ganchos_falados.SEM_FALA)
+        self.assertEqual(linhas[0]["legenda"], linhas[1]["legenda"])
+
+
 class TestContar(unittest.TestCase):
     REGS = [{"texto": "I wake up at 3am every night", "permalink": "https://x/1", "fonte": "reddit"},
             {"texto": "3 AM again, magnesium glycinate did nothing", "permalink": "https://x/2", "fonte": "tiktok"},
@@ -93,8 +121,8 @@ class TestAbasNovas(unittest.TestCase):
         self.assertEqual(wb.sheetnames[1:3], ["Produto X", "A - Anúncios de referência"])
         self.assertIn("Banco de ganchos", wb.sheetnames)
         self.assertNotIn("Orgânico do nicho", wb.sheetnames)
-        self.assertEqual(wb["Banco de ganchos"]["C5"].value, "https://www.facebook.com/ads/library/?id=100000000000001")
-        self.assertEqual(wb["Banco de ganchos"]["N5"].fill.fgColor.rgb, montar_planilha.AMARELO)
+        self.assertEqual(wb["Banco de ganchos"]["D5"].value, "https://www.facebook.com/ads/library/?id=100000000000001")
+        self.assertEqual(wb["Banco de ganchos"]["O5"].fill.fgColor.rgb, montar_planilha.AMARELO)
         self.assertEqual(wb["Transcrições"]["W4"].value, "Frase de aterrissagem (logo após o gancho)")
         self.assertTrue(any("jargão" in a and "gate" in a for a in montar_planilha.avisos))
 

@@ -69,8 +69,10 @@ def eh_meta(url):
     return "facebook.com/ads/library" in url and re.search(r"[?&]id=\d+", url)
 
 
-def baixar_meta(url, pasta):
-    """Baixa o vídeo de um anúncio da Biblioteca da Meta sem navegador (curl_cffi + desafio rd_challenge)."""
+def baixar_meta(url, pasta, inicio_bytes=None):
+    """Baixa o vídeo de um anúncio da Biblioteca da Meta sem navegador (curl_cffi + desafio rd_challenge).
+
+    inicio_bytes: baixa só o começo do mp4 em SD (para ouvir os primeiros segundos; ganchos_falados.py)."""
     from curl_cffi import requests  # import aqui: só a Meta precisa
     ad_id = re.search(r"[?&]id=(\d+)", url).group(1)
     s = requests.Session(impersonate="chrome")
@@ -85,13 +87,14 @@ def baixar_meta(url, pasta):
     if r.status_code != 200:
         raise RuntimeError("Biblioteca da Meta respondeu HTTP %s para o anúncio %s" % (r.status_code, ad_id))
     t = r.text
-    urls = [u.replace("\\/", "/") for u in re.findall(r'"video_hd_url":"([^"]+)"', t)]
-    urls += [u.replace("\\/", "/") for u in re.findall(r'"video_sd_url":"([^"]+)"', t)]
+    hd = [u.replace("\\/", "/") for u in re.findall(r'"video_hd_url":"([^"]+)"', t)]
+    sd = [u.replace("\\/", "/") for u in re.findall(r'"video_sd_url":"([^"]+)"', t)]
+    urls = sd + hd if inicio_bytes else hd + sd
     if not urls:
         raise RuntimeError("anúncio %s sem video_hd_url/video_sd_url (imagem/carrossel ou página mudou)" % ad_id)
     destino = os.path.join(pasta, "meta_%s.mp4" % ad_id)
-    v = s.get(urls[0], timeout=120)
-    if v.status_code != 200 or len(v.content) < 10000:
+    v = s.get(urls[0], timeout=120, headers={"Range": "bytes=0-%d" % inicio_bytes} if inicio_bytes else None)
+    if v.status_code not in (200, 206) or len(v.content) < 10000:
         raise RuntimeError("download do mp4 falhou (HTTP %s)" % v.status_code)
     with open(destino, "wb") as f:
         f.write(v.content)
@@ -138,11 +141,13 @@ def nucleos_fisicos():
         return max(1, (os.cpu_count() or 2) // 2)
 
 
-def transcrever(wav, modelo, idioma, base, preciso=False):
+def transcrever(wav, modelo, idioma, base, preciso=False, audio_ctx=None):
     cli = whisper_bin()
     busca = ["-bs", "5", "-bo", "5"] if preciso else ["-bs", "1", "-bo", "1"]  # gulosa: ~2,8x mais rápida
+    # audio_ctx: encoder só sobre o áudio curto (1500 = 30 s). 5 s com -ac 400: 22 s → 16 s, mesmo texto.
+    ctx = ["-ac", str(audio_ctx)] if audio_ctx else []
     cmd = [cli, "-m", modelo, "-f", wav, "-l", idioma, "-oj", "-of", base,
-           "-t", str(nucleos_fisicos()), "-np"] + busca
+           "-t", str(nucleos_fisicos()), "-np"] + busca + ctx
     p = subprocess.run(cmd, capture_output=True, text=True)
     if p.returncode != 0 or not os.path.isfile(base + ".json"):
         raise RuntimeError("whisper-cli: " + (p.stderr.strip()[-300:] or "sem saída"))

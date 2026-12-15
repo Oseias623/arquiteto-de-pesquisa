@@ -647,13 +647,14 @@ EXTRAS = {
                  ("sua_leitura", "Sua leitura", 30.1, "amarela")]),
     "ganchos": dict(
         nome="Banco de ganchos",
-        titulo="Banco de ganchos da legenda: primeira frase do TEXTO DO POST dos anúncios coletados, agrupada por "
-               "texto e classificada para virar variação. Ordem: mais marcas → mais anúncios → mais dias.",
-        legenda="Legenda repetida não é anúncio repetido: muitos anúncios com muitos vídeos diferentes = só a legenda "
-                "se repete, e a fala de cada vídeo é outra (ver transcrições). Repetição é sinal para investigar, "
-                "não prova de resultado. Gancho visual só quando o frame foi visto; senão n/v. " + LEGENDA,
-        colunas=[("#", "#", 5.1, None), ("gancho", "Gancho da legenda (verbatim)", 47.6, None), ("link", "Exemplo (link)", 27.6, "link"),
-                 ("marcas_nomes", "Marca(s)", 27.6, None), ("n_anuncios", "Anúncios com esta legenda", 12, None),
+        titulo="Banco de ganchos do nicho: o que cada vídeo FALA nos primeiros 5 s, agrupado pela fala e classificado "
+               "para virar variação. A legenda do post fica ao lado. Ordem: mais marcas → mais anúncios → mais dias.",
+        legenda="O gancho é a fala do vídeo, não a legenda: a mesma legenda roda em dezenas de vídeos diferentes. "
+                "Fala não ouvida = n/v (aí o grupo é pela legenda). Repetição é sinal para investigar, não prova de "
+                "resultado. Gancho visual só quando o frame foi visto; senão n/v. " + LEGENDA,
+        colunas=[("#", "#", 5.1, None), ("gancho", "Gancho falado 0–5 s (verbatim)", 47.6, None),
+                 ("legenda", "Legenda do post (1ª frase)", 37.6, None), ("link", "Exemplo (link)", 27.6, "link"),
+                 ("marcas_nomes", "Marca(s)", 27.6, None), ("n_anuncios", "Anúncios com este gancho", 12, None),
                  ("n_criativos", "Vídeos/imagens diferentes", 12, None),
                  ("n_marcas", "Marcas", 9, None), ("dias_max", "Dias (máximo)", 10, None),
                  ("tipo_copy", "Tipo de copy", 21.4, TIPO_COPY),
