@@ -80,6 +80,8 @@ git config core.hooksPath .githooks   # ativa a trava que impede commit de senha
 | Python 3.9+ e `openpyxl` | scripts e planilha | `python3 -m pip install --user openpyxl` |
 | `yt-dlp` com `curl-cffi` | comentários do YouTube e do TikTok, vídeos da Meta | `uv tool install "yt-dlp[default,curl-cffi]"` (ou `pipx install …`) |
 | `ffmpeg` | áudio e frames dos vídeos | `brew install ffmpeg` |
+| Google Chrome | varredura da Biblioteca da Meta (o script abre o Chrome escondido, sem login) | baixe em google.com/chrome e deixe em `/Applications` (Safari, Brave e Arc não servem) |
+| Node 22+ | roda o script da Meta | `brew install node` (no Overclock já vem embutido) |
 | `whisper.cpp` (opcional) | transcrição da fala | ver [Transcrição](#transcrição) |
 | `gcloud` (opcional) | subir planilha e vídeos no Drive | `brew install --cask google-cloud-sdk` |
 
@@ -173,6 +175,18 @@ scripts/sincronizar.sh                modo híbrido: envia/recebe a pasta da pes
 ```
 
 ## Problemas comuns
+
+### "Não consegui abrir a Biblioteca da Meta porque ela bloqueia leitura automática"
+
+A Meta não bloqueia o projeto. Essa frase aparece quando o agente tenta ler a Biblioteca com uma leitura simples da página (WebFetch, curl), em vez de usar o script `varrer_meta.mjs` (Google Chrome escondido) ou o navegador logado.
+
+| Causa provável | Como resolver |
+|---|---|
+| Falta Google Chrome ou Node 22+ | Rode `sh scripts/verificar_ambiente.sh` e resolva os `[falta]` de Chrome e Node |
+| Agente aberto fora da pasta do projeto, ou chat no navegador (claude.ai, chatgpt.com) | Abra o Claude Code / Overclock **dentro da pasta do projeto**, para a skill carregar |
+| O agente pulou o script | Peça: *"rode o `varrer_meta.mjs` da skill para a Meta, não use WebFetch"* |
+| O script parou com "403/bloqueio" | VPN, rede de empresa ou VPS. Desligue a VPN e use a internet de casa; espere alguns minutos antes de tentar de novo |
+| Sem script e sem navegador (Codex/Gemini) | Configure o Playwright MCP (passo 4) |
 
 ### Reddit não abre ou não coleta
 

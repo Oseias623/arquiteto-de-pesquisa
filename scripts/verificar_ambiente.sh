@@ -15,6 +15,17 @@ if [ -x "$yp" ] && "$yp" -c 'import curl_cffi' 2>/dev/null; then ok "curl_cffi (
 elif python3 -c 'import curl_cffi' 2>/dev/null; then ok "curl_cffi"
 else nao curl_cffi 'reinstale o yt-dlp com o extra curl-cffi (comando acima) — usado no TikTok e nos vídeos da Meta'; fi
 command -v ffmpeg >/dev/null && ok ffmpeg || nao ffmpeg "brew install ffmpeg"
+# Biblioteca da Meta: varrer_meta.mjs e prints_biblioteca.mjs abrem o Google Chrome headless com Node 22+.
+chrome="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
+[ -x "$chrome" ] && ok "Google Chrome (Biblioteca da Meta)" \
+  || nao "Google Chrome (Biblioteca da Meta)" "instale o Google Chrome em /Applications (Safari, Brave e Arc não servem) — sem ele a Meta não é varrida"
+node_ok=""
+for n in node /Applications/Overclock.app/Contents/Resources/sidecar/bin/node; do
+  v=$("$n" -v 2>/dev/null | sed 's/^v//; s/\..*//')
+  if [ -n "$v" ] && [ "$v" -ge 22 ] 2>/dev/null; then node_ok="$n (v$v)"; break; fi
+done
+[ -n "$node_ok" ] && ok "Node 22+ (Biblioteca da Meta): $node_ok" \
+  || nao "Node 22+ (Biblioteca da Meta)" "brew install node   (versão atual: $(node -v 2>/dev/null || echo 'não instalado'))"
 command -v whisper-cli >/dev/null && ok whisper-cli || nao "whisper-cli (opcional, transcrição)" "ver README › Transcrição"
 ls ~/.cache/whisper-cpp/ggml-small.bin >/dev/null 2>&1 && ok "modelo whisper small" || nao "modelo ~/.cache/whisper-cpp/ggml-small.bin (opcional)" "ver README › Transcrição"
 command -v gcloud >/dev/null && ok gcloud || nao "gcloud (opcional, subir no Drive)" "brew install --cask google-cloud-sdk"
