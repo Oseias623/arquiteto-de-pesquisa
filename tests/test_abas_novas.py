@@ -47,6 +47,15 @@ class TestGanchos(unittest.TestCase):
         self.assertEqual((g["n_anuncios"], g["n_marcas"]), (3, 2))
         self.assertEqual(g["gancho_visual"], "n/v")
         self.assertIsInstance(g["id"], str)
+        self.assertEqual(g["n_criativos"], "n/v")  # coleta sem `midia`
+
+    def test_mesma_legenda_videos_diferentes(self):
+        meta = {"anuncios": [{"id": str(100000000000010 + i), "pagina": "Marca A", "inicio": "2026-01-01",
+                              "texto": "Same caption for every video.", "midia": m}
+                             for i, m in enumerate(["v1.jpg", "v2.jpg", "v3.jpg", "v1.jpg", "n/v"])]}
+        g = banco_ganchos.banco(meta, HOJE)["linhas"][0]
+        self.assertEqual(g["n_anuncios"], 5)
+        self.assertEqual(g["n_criativos"], "3+ (sem capa: 1)")
 
 
 class TestContar(unittest.TestCase):
@@ -85,7 +94,7 @@ class TestAbasNovas(unittest.TestCase):
         self.assertIn("Banco de ganchos", wb.sheetnames)
         self.assertNotIn("Orgânico do nicho", wb.sheetnames)
         self.assertEqual(wb["Banco de ganchos"]["C5"].value, "https://www.facebook.com/ads/library/?id=100000000000001")
-        self.assertEqual(wb["Banco de ganchos"]["M5"].fill.fgColor.rgb, montar_planilha.AMARELO)
+        self.assertEqual(wb["Banco de ganchos"]["N5"].fill.fgColor.rgb, montar_planilha.AMARELO)
         self.assertEqual(wb["Transcrições"]["W4"].value, "Frase de aterrissagem (logo após o gancho)")
         self.assertTrue(any("jargão" in a and "gate" in a for a in montar_planilha.avisos))
 

@@ -647,12 +647,14 @@ EXTRAS = {
                  ("sua_leitura", "Sua leitura", 30.1, "amarela")]),
     "ganchos": dict(
         nome="Banco de ganchos",
-        titulo="Banco de ganchos do nicho: primeiras frases reais dos anúncios coletados, agrupadas por texto e "
-               "classificadas para virar variação. Ordem: mais marcas → mais anúncios → mais dias.",
-        legenda="Anúncios e marcas contam o mesmo gancho em IDs diferentes; repetição é sinal para investigar, "
+        titulo="Banco de ganchos da legenda: primeira frase do TEXTO DO POST dos anúncios coletados, agrupada por "
+               "texto e classificada para virar variação. Ordem: mais marcas → mais anúncios → mais dias.",
+        legenda="Legenda repetida não é anúncio repetido: muitos anúncios com muitos vídeos diferentes = só a legenda "
+                "se repete, e a fala de cada vídeo é outra (ver transcrições). Repetição é sinal para investigar, "
                 "não prova de resultado. Gancho visual só quando o frame foi visto; senão n/v. " + LEGENDA,
-        colunas=[("#", "#", 5.1, None), ("gancho", "Gancho (verbatim)", 47.6, None), ("link", "Exemplo (link)", 27.6, "link"),
-                 ("marcas_nomes", "Marca(s)", 27.6, None), ("n_anuncios", "Anúncios com este gancho", 12, None),
+        colunas=[("#", "#", 5.1, None), ("gancho", "Gancho da legenda (verbatim)", 47.6, None), ("link", "Exemplo (link)", 27.6, "link"),
+                 ("marcas_nomes", "Marca(s)", 27.6, None), ("n_anuncios", "Anúncios com esta legenda", 12, None),
+                 ("n_criativos", "Vídeos/imagens diferentes", 12, None),
                  ("n_marcas", "Marcas", 9, None), ("dias_max", "Dias (máximo)", 10, None),
                  ("tipo_copy", "Tipo de copy", 21.4, TIPO_COPY),
                  ("estado_emocional", "Estado emocional", 18, ESTADO_EMOCIONAL),

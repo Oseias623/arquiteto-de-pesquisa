@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Banco de ganchos: a primeira frase de cada anúncio relevante, agrupada por texto.
+"""Banco de ganchos da LEGENDA: a primeira frase do texto do post de cada anúncio relevante, agrupada por texto.
 
 Uso:  python3 banco_ganchos.py pesquisas/[produto]/meta.json --data AAAA-MM-DD
                                [--top 60] [--saida pesquisas/[produto]/ganchos.json]
@@ -9,6 +9,11 @@ anúncios, marcas, dias máximos e até 5 IDs. Ordem: mais marcas → mais anún
 Sai pronto para a aba "Banco de ganchos" (abas.ganchos.linhas); quem classifica tipo de copy,
 estado emocional, público e frase de poder é o agente, lendo cada gancho. Gancho visual fica n/v
 até alguém ver o frame. A copy é a 1ª frase ESCRITA; em vídeo, o gancho falado pode ser outro.
+
+Legenda repetida não é anúncio repetido: marcas sobem dezenas de vídeos DIFERENTES com a mesma legenda.
+Por isso cada grupo conta também `n_criativos` (capas distintas, campo `midia` do varrer_meta.mjs).
+Muitos anúncios com poucos criativos = o mesmo vídeo rodando em vários IDs; muitos criativos = só a
+legenda se repete, e a fala de cada vídeo precisa da transcrição. Sem `midia` (coleta antiga) = n/v.
 """
 import argparse
 import json
@@ -34,8 +39,17 @@ def chave(f):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
+def criativos(g):
+    """Criativos distintos com esta legenda; n/v se nenhum anúncio do grupo tem `midia`."""
+    if not g["midias"]:
+        return "n/v"
+    n = len(g["midias"])
+    return f"{n}+ (sem capa: {g['sem_midia']})" if g["sem_midia"] else n
+
+
 def banco(meta, hoje, top=60):
-    grupos = defaultdict(lambda: {"ids": [], "marcas": set(), "dias_max": 0, "texto": ""})
+    grupos = defaultdict(lambda: {"ids": [], "marcas": set(), "midias": set(), "sem_midia": 0, "dias_max": 0,
+                                  "texto": ""})
     vistos = set()
     for a in meta.get("anuncios", []):
         i = str(a.get("id", ""))
@@ -50,6 +64,11 @@ def banco(meta, hoje, top=60):
         g["texto"] = g["texto"] or f
         g["ids"].append(i)
         g["marcas"].add(a.get("pagina") or "n/v")
+        m = a.get("midia")
+        if m and m != "n/v":
+            g["midias"].add(m)
+        else:
+            g["sem_midia"] += 1
         try:
             g["dias_max"] = max(g["dias_max"], (hoje - date.fromisoformat(str(a.get("inicio"))[:10])).days)
         except ValueError:
@@ -57,7 +76,8 @@ def banco(meta, hoje, top=60):
     ordem = sorted(grupos.values(), key=lambda g: (-len(g["marcas"]), -len(g["ids"]), -g["dias_max"]))
     linhas = [{"gancho": f"“{g['texto']}”", "id": g["ids"][0], "ids": g["ids"][:5],
                "marcas_nomes": ", ".join(sorted(g["marcas"])), "n_anuncios": len(g["ids"]),
-               "n_marcas": len(g["marcas"]), "dias_max": g["dias_max"], "gancho_visual": "n/v"}
+               "n_marcas": len(g["marcas"]), "n_criativos": criativos(g), "dias_max": g["dias_max"],
+               "gancho_visual": "n/v"}
               for g in ordem[:top]]
     return {"data_consulta": hoje.isoformat(), "anuncios_lidos": len(vistos), "ganchos_distintos": len(grupos),
             "linhas": linhas}

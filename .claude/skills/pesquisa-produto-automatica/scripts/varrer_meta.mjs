@@ -6,6 +6,8 @@
 // - Acrescenta em SAIDA.json ({protocolo, anuncios, nao_consegui}), deduplicando por ID; grava após cada busca.
 // - Node 22+ (no Overclock: /Applications/Overclock.app/Contents/Resources/sidecar/bin/node). Conta como 1 navegador.
 // - Somente leitura. Pausa de 6 s entre buscas. Para no primeiro 403/bloqueio.
+// - `midia` = nome do arquivo da capa do vídeo (ou da imagem principal): identifica o criativo. Mesma legenda com
+//   `midia` diferente = vídeos diferentes; não junte esses anúncios como se fossem o mesmo anúncio.
 import fs from 'fs'; import os from 'os'; import path from 'path'; import { spawn } from 'child_process';
 
 const a = process.argv.slice(2); const out = a.shift();
@@ -37,7 +39,9 @@ for(const no of nos){const id=no.textContent.match(/(\\d{6,})/)[1];let c=no;whil
 const t=c.innerText;const pag=[...c.querySelectorAll('a[href*="facebook.com/"]')].find(x=>!/l\\.facebook|ads\\/library/.test(x.href));
 const dest=[...c.querySelectorAll('a[href*="l.facebook.com/l.php"]')].map(x=>{try{return decodeURIComponent(new URL(x.href).searchParams.get('u')||'')}catch{return''}}).find(Boolean)||'';
 const pid=(t.match(/view_all_page_id=(\\d+)/)||[])[1]||'';
-r.push({id,t,pagina_link:pag?pag.href:'',destino:dest,video:!!c.querySelector('video'),imgs:c.querySelectorAll('img').length,carrossel:/Próximos itens|Itens anteriores/.test(t)})}return JSON.stringify(r)})()`;
+const vd=c.querySelector('video');const im=[...c.querySelectorAll('img')].sort((a,b)=>b.naturalWidth*b.naturalHeight-a.naturalWidth*a.naturalHeight)[0];
+const mu=(vd&&(vd.poster||vd.currentSrc||vd.src))||(im&&im.naturalWidth>150?im.src:'');let midia='';try{midia=mu?new URL(mu).pathname.split('/').pop():''}catch{}
+r.push({id,t,pagina_link:pag?pag.href:'',destino:dest,video:!!vd,midia,imgs:c.querySelectorAll('img').length,carrossel:/Próximos itens|Itens anteriores/.test(t)})}return JSON.stringify(r)})()`;
 
 async function buscar(url, rotulo, limite) {
   await cmd('Page.navigate', { url }); await sleep(12000);
@@ -62,7 +66,7 @@ async function buscar(url, rotulo, limite) {
       status: /\nAtivo\n|^Ativo/.test(c.t) ? 'ativo' : 'n/v', texto: corpo.slice(0, 3000),
       formato: c.video ? 'vídeo' : (c.carrossel ? 'carrossel' : (c.imgs > 1 ? 'imagem' : 'n/v')),
       variacoes: vari ? `${vari} anúncios usam esse criativo` : (/várias versões/.test(c.t) ? 'várias versões' : 'n/v'),
-      destino: c.destino, termo: rotulo, link: `https://www.facebook.com/ads/library/?id=${c.id}` };
+      midia: c.midia || 'n/v', destino: c.destino, termo: rotulo, link: `https://www.facebook.com/ads/library/?id=${c.id}` };
     if (vistos.has(c.id)) { const v = vistos.get(c.id); if (!v.termos) v.termos = [v.termo]; if (!v.termos.includes(rotulo)) v.termos.push(rotulo); }
     else { vistos.set(c.id, reg); db.anuncios.push(reg); novos++; }
   }
