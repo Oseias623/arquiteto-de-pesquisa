@@ -40,13 +40,13 @@ No documento externo, explique achados e contraprovas em prosa contextualizada. 
 | Level of awareness | voz do cliente (o que já tentaram), padrões | proposta revisável, não escolha autoral. Schwartz: inconsciente · consciente do problema · da solução · do produto · totalmente consciente, com o porquê |
 | Central idea | decisão explícita do autor após pesquisa | não promover pista/lacuna automaticamente a conceito; sem copy pronta |
 | Evidence / why test | F › lacuna escolhida, aba A, Amostra, voz | separe **FATO** (com ID ou link) × **INTERPRETAÇÃO** × **HIPÓTESE** |
-| Objection or belief | voz do cliente (objeções, marca) | 1–2 objeções, com frase verbatim e link |
+| Objection or belief | voz do cliente (objeções, marca) | 1–2 objeções, com frase verbatim e link; dúvida racional requer prova pertinente + explicação do mecanismo suportado, ou pendência explícita (ver síntese em `research-observations.md`) |
 | Product claims + evidence | aba Produto | declaração oficial literal + fonte + claim_id, suporte/condições e gate; asterisco não substitui documentação; liste bloqueados |
 | Avatar | escolha do autor + referências visuais examinadas | não inferir narrador pela VOC; pendente sem escolha |
 | Format | escolha do autor após padrões e referências cross-niche | formato/duração/estrutura escolhidos; transcrição não prova cenas, UGC ou GRWM |
 | Visual reference | aba A / Transcrições | até 4 referências: link `?id=`, marca, dias rodando e o que copiar (gancho visual, texto na tela, ritmo) |
-| New test | F › hipótese de teste | variável única × controle, métrica principal e a regra de decisão (o que fazer se ganhar, perder ou empatar) |
-| Landing page | aba Produto (loja de afiliado), padrões de CTA | URL do destino; se não houver advertorial, diga isso e use a página do produto na loja |
+| New test | F › hipótese de teste | distinguir variação controlada (variável delimitada × controle) de teste de conceito (argumento/conjunto coerente × comparação, sem atribuir causalidade a cada elemento); declarar delta e aprendizado incremental, métrica principal e regra de decisão |
+| Landing page | aba Produto (loja de afiliado), padrões de CTA | URL coerente com a oferta; benefício sustentado, condições, redução de risco, urgência/escassez reais e fontes (ou ausência explícita), sem CTA autoral; se não houver advertorial, diga isso e use a página do produto na loja |
 
 Antes de fechar o brief, confira se tudo o que ele recomenda (outro produto da linha, proteção, kit) está à venda no país e é declarado no rótulo. Não chame um teste de "mecanismo" (ver `advertorial.md`, lições 3, 4 e 9).
 
