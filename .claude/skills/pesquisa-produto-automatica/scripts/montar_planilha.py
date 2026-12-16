@@ -634,12 +634,12 @@ EXTRAS = {
         nome="Públicos e consciência",
         titulo="Quem pode comprar {prod}: um público por linha, com o nível de consciência, o desejo, as crenças "
                "e o que já tentou. Cada linha se apoia em frases reais (coluna Frases de prova).",
-        legenda="Consciência é uma leitura proposta pela pesquisa, não decisão. Desejo = ganho ou estado positivo desejado, não apenas ausência de dor. "
+        legenda="Consciência é uma leitura proposta pela pesquisa, não decisão. Desejo = a dor dita do lado bom. "
                 + LEGENDA,
         colunas=[("publico", "Público", 27.6, None), ("situacao", "Momento / situação", 30.1, None),
                  ("consciencia", "Nível de consciência (proposto)", 21.4, CONSCIENCIA),
                  ("dores", "Dores (nas palavras dele)", 30.1, None),
-                 ("desejo", "Desejo (ganho / estado positivo)", 30.1, None), ("crencas", "Crenças", 30.1, None),
+                 ("desejo", "Desejo (a dor invertida)", 30.1, None), ("crencas", "Crenças", 30.1, None),
                  ("ja_tentou", "O que já tentou", 30.1, None), ("inimigo", "Inimigo comum (culpado)", 27.6, None),
                  ("provas", "Frases de prova (links)", 47.6, None),
                  ("n_frases", "Frases que sustentam", 12, None),
@@ -802,7 +802,7 @@ COMECE_NUMEROS = [("etapa", "Etapa", None, None), ("numero", "Número", None, No
 
 def aba_comece(wb, spec, aba):
     ws = wb.create_sheet("0 - Comece aqui", 0)
-    titulo(ws, aba, f"Comece aqui: até 3 rotas para considerar com {spec['_prod_art']}, os anúncios para assistir primeiro "
+    titulo(ws, aba, f"Comece aqui: 3 rotas para testar com {spec['_prod_art']}, os anúncios para assistir primeiro "
                     "e os números da coleta. Tudo aqui é sugestão com prova; a escolha é sua.",
            "Rota = para quem + ideia + tese. Formato e destino são hipóteses, não decisão. " + LEGENDA)
     r = tabela(ws, 4, COMECE_ROTAS, aba.get("rotas", []), spec)
@@ -815,7 +815,7 @@ def aba_comece(wb, spec, aba):
             texto(ws, f"A{r + 1}", rot, fonte=FONTE_NEG, al=None)
             r = tabela(ws, r + 2, cols, aba[chave], spec)
     if len(aba.get("rotas", [])) > 3:
-        avisos.append("0 - Comece aqui: mais de 3 rotas; o limite é 3, sem mínimo obrigatório")
+        avisos.append("0 - Comece aqui: mais de 3 rotas; o padrão é 3")
     larguras(ws, {ws.cell(row=4, column=j).column_letter: c[2] for j, c in enumerate(COMECE_ROTAS, 1)})
     ws.freeze_panes = "A5"
     celulas_avulsas(ws, aba)

@@ -32,8 +32,6 @@ Leia `breakthrough.md`. Dez abas são o gerador legado, não licença para apaga
 
 Também separe `research_observations`, `hypotheses` e `author_decisions` conforme `research-observations.md`: observações em B-E, hipóteses e escolhas explicitamente registradas em blocos separados em F. Contadores legados são contagens de linhas, não validação automática de evidência: deduplicar IDs antes de montar. Não misturar amostra do nicho e referências de outros nichos. Sem visual, usar desconhecido e informar denominador elegível; não inferir UGC pelo áudio.
 
-Para prioridades de públicos, implicações na comunicação e eventual análise de leva solicitada, use o **Mapeamento para as abas existentes** de `research-observations.md`: `publicos.blocos` e as colunas de `comece_aqui`, sem novas abas ou autoria preenchida.
-
 ## As 10 abas legadas, nesta ordem
 
 ### 1. `Produto [nome do produto]`  (ex.: `Produto Lumi Radiance`)
